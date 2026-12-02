@@ -2,7 +2,7 @@
 Prueba MAC-SQL (agentes: Selector, Decomposer y Refiner) con las consultas de la muestra.
 
 Se usa el código original de MAC-SQL sin modificarlo. Lo único que se cambia, desde
-este script, es la función que llama al LLM (core.llm.api_func), para que use Gemini
+este script, es la función que llama al LLM (core.llm.api_func), para que use el LLM elegido en .env (Gemini o Groq)
 en lugar de Azure OpenAI; se mantiene la temperatura de 0.1 de MAC-SQL. La pregunta y
 la evidencia de BIRD se pasan por separado, como espera MAC-SQL.
 
@@ -95,18 +95,18 @@ def main():
                    "evidence": fila["evidencia"], "extracted_schema": {},
                    "ground_truth": "", "difficulty": "", "send_to": SYSTEM_NAME}
         if gestores[fila["benchmark"]] is None:
-            raise comun.ServicioNoDisponible("MAC-SQL no pudo conectarse a Gemini al iniciar")
+            raise comun.ServicioNoDisponible("MAC-SQL no pudo conectarse al LLM al iniciar")
         sin_servicio["ocurrio"] = False
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 gestores[fila["benchmark"]].start(mensaje)
         except Exception:
             if sin_servicio["ocurrio"]:
-                raise comun.ServicioNoDisponible("Gemini no respondió durante MAC-SQL")
+                raise comun.ServicioNoDisponible("el LLM no respondió durante MAC-SQL")
             raise
         sql = mensaje.get("pred") or mensaje.get("final_sql") or ""
         if not sql and sin_servicio["ocurrio"]:
-            raise comun.ServicioNoDisponible("Gemini no respondió durante MAC-SQL")
+            raise comun.ServicioNoDisponible("el LLM no respondió durante MAC-SQL")
         return sql
 
     generar.uso = uso
