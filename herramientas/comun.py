@@ -25,7 +25,11 @@ MUESTRA = os.path.join(RAIZ, "resultados", "muestra", "muestra_ampliada.csv")
 BASES = os.path.join(RAIZ, "data", "bases")
 SALIDA = os.path.join(RAIZ, "resultados", "herramientas")
 URL_GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/"
-LIMITE_SEGUNDOS_SQL = 60  # una consulta que tarde más se corta y cuenta como fallo
+# Tiempo máximo para ejecutar un SQL. Algunas consultas de BIRD (por ejemplo, en card_games)
+# tardan más de un minuto en una laptop; con un límite corto el SQL correcto no terminaba.
+LIMITE_SEGUNDOS_SQL = int(os.getenv("LIMITE_SEGUNDOS_SQL", "600"))
+# Las filas del SQL correcto se guardan aquí para no recalcularlas con cada herramienta
+CACHE_CORRECTO = os.path.join(RAIZ, "data", "cache_sql_correcto")
 
 
 PROVEEDORES = {  # direcciones compatibles con OpenAI
@@ -194,6 +198,22 @@ def ejecutar(ruta, sql):
         con.close()
 
 
+def filas_correctas(ruta, sql):
+    """Filas del SQL correcto, guardadas en data/cache_sql_correcto/ la primera vez."""
+    import hashlib
+    import pickle
+    clave = hashlib.sha1(f"{os.path.basename(ruta)}\n{sql}".encode("utf-8")).hexdigest()
+    archivo = os.path.join(CACHE_CORRECTO, f"{clave}.pkl")
+    if os.path.exists(archivo):
+        with open(archivo, "rb") as f:
+            return pickle.load(f)
+    filas = ejecutar(ruta, sql)
+    os.makedirs(CACHE_CORRECTO, exist_ok=True)
+    with open(archivo, "wb") as f:
+        pickle.dump(filas, f)
+    return filas
+
+
 def normalizar(filas):
     """Filas comparables entre motores distintos (por ejemplo, SQLite y DuckDB): números
     como float redondeado, fechas y otros valores como texto."""
@@ -219,7 +239,7 @@ def calificar(ruta, sql_generado, sql_correcto, ejecutor=None):
     `ejecutor(ruta, sql) -> filas` (opcional) ejecuta el SQL generado en otro motor (WrenAI
     ejecuta en DuckDB); en ese caso los valores de ambos lados se normalizan."""
     try:
-        esperado = set(ejecutar(ruta, sql_correcto))
+        esperado = set(filas_correctas(ruta, sql_correcto))
     except Exception as e:
         return False, f"el SQL correcto no se ejecuta: {e}"
     if not sql_generado:
@@ -251,10 +271,11 @@ def agregar_opciones(parser):
                         help="Cuántas consultas nuevas correr como máximo (por ejemplo, 20 al día)")
     parser.add_argument("--repetir", action="store_true",
                         help="Volver a correr también las consultas que ya tienen resultado")
+    parser.add_argument("--ids", nargs="*", help="Solo estas consultas (por ejemplo: bird-518)")
 
 
 def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maximo=None,
-           repetir=False):
+           repetir=False, ids=None):
     """Corre `generar(fila, ruta) -> sql` en cada consulta y guarda los resultados.
 
     Sigue donde se quedó: salta las consultas que ya tienen resultado en el CSV (las
@@ -263,6 +284,9 @@ def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maxi
     `preparar(ruta)` (opcional) se llama una vez por base de datos, antes de sus consultas.
     `ejecutor(ruta, sql)` (opcional): ver calificar."""
     muestra = cargar_muestra(grupos)
+    if ids:
+        muestra = muestra[muestra.id.isin(ids)]
+        repetir = True  # si se piden por id, se corren aunque ya tengan resultado
     completa = cargar_muestra()
     _, modelo, _ = configuracion()
     os.makedirs(SALIDA, exist_ok=True)

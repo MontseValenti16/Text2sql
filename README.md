@@ -347,8 +347,11 @@ Cada script **sigue donde se quedó**: salta las consultas que ya tienen resulta
 CSV (las PENDIENTES sí se vuelven a correr) y guarda el CSV después de cada consulta.
 `--max N` limita cuántas consultas nuevas se corren esa vez (con el plan gratuito de Groq,
 unos 200,000 tokens al día: Vanna puede correr las 80 en un día; MAC-SQL, unas 30;
-WrenAI y DIN-SQL, unas 20). `--grupos` corre solo esos grupos y `--repetir` vuelve a
-correr las que ya tienen resultado. Si se agota la cuota diaria, el script se detiene y al
+WrenAI y DIN-SQL, unas 20). `--grupos` corre solo esos grupos, `--ids` solo esas consultas (por ejemplo `--ids bird-518`)
+y `--repetir` vuelve a correr las que ya tienen resultado. Cada SQL tiene hasta 10 minutos
+para ejecutarse (`LIMITE_SEGUNDOS_SQL` en `.env`), porque algunas consultas de BIRD tardan
+más de un minuto; las filas del SQL correcto se guardan en `data/cache_sql_correcto/` para
+no recalcularlas con cada herramienta. Si se agota la cuota diaria, el script se detiene y al
 día siguiente basta con repetir el mismo comando.
 
 WrenAI (versión 0.18) no genera SQL por sí misma: es una capa semántica que usa un agente.
