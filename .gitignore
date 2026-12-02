@@ -14,6 +14,7 @@ data/bird/
 data/descargas/
 data/bases/
 data/wren/
+data/cache_sql_correcto/
 
 # Registros de las herramientas
 resultados/herramientas/logs_*/

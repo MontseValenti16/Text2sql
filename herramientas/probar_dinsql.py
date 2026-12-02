@@ -164,7 +164,7 @@ def main():
         return "SELECT " + corregido
 
     generar.uso = uso
-    comun.probar("DIN-SQL", generar, args.grupos, maximo=args.max, repetir=args.repetir)
+    comun.probar("DIN-SQL", generar, args.grupos, maximo=args.max, repetir=args.repetir, ids=args.ids)
 
 
 if __name__ == "__main__":
