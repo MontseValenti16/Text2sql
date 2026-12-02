@@ -54,7 +54,7 @@ def configuracion():
     return clave, modelo, url
 
 
-ESPERAS = [60, 120]  # segundos entre reintentos si Gemini está saturado (cada reintento gasta cuota)
+ESPERAS = [60, 120]  # segundos entre reintentos si el LLM está saturado (cada reintento gasta cuota)
 
 
 ESPERADO = {"segundos": 0.0}  # tiempo de espera por reintentos (no cuenta como tiempo de la herramienta)

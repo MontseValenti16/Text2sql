@@ -3,7 +3,7 @@ Prueba Vanna con las consultas de la muestra.
 
 Se usa la interfaz clásica de Vanna (vanna.legacy), que recibe una pregunta y devuelve
 el SQL: se "entrena" con el esquema (DDL) de cada base y luego se llama a generate_sql.
-El LLM es Gemini, por su dirección compatible con OpenAI, y la búsqueda del esquema
+El LLM es el elegido en .env (Gemini o Groq), por su dirección compatible con OpenAI, y la búsqueda del esquema
 relevante la hace ChromaDB, como en la configuración estándar de Vanna.
 
 Uso (desde la carpeta del proyecto, con el entorno activado):
