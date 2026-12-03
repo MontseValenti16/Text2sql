@@ -264,6 +264,25 @@ def costo(entrada, salida):
     return (entrada * PRECIO_ENTRADA + salida * PRECIO_SALIDA) / 1e6
 
 
+def normalizar_sql(sql):
+    """Forma canónica de un SQL para comparar repeticiones: ignora espacios, mayúsculas y el
+    orden de las condiciones unidas con AND en WHERE/HAVING. El orden de las columnas del
+    SELECT sí cuenta (puede romper el código que use el resultado)."""
+    texto = " ".join(str(sql or "").split())
+    try:
+        import sqlglot
+        from sqlglot import exp
+        arbol = sqlglot.parse_one(texto, read="sqlite")
+        for clausula in list(arbol.find_all(exp.Where, exp.Having)):
+            condicion = clausula.this
+            if isinstance(condicion, exp.And):
+                partes = sorted(condicion.flatten(), key=lambda c: c.sql(dialect="sqlite"))
+                clausula.set("this", exp.and_(*partes))
+        return arbol.sql(dialect="sqlite", normalize=True, pretty=False).lower()
+    except Exception:
+        return texto.lower()
+
+
 def agregar_opciones(parser):
     """Opciones comunes de los scripts de prueba."""
     parser.add_argument("--grupos", nargs="*", help="Por ejemplo: G1 G2 (por defecto, todos)")
@@ -272,17 +291,23 @@ def agregar_opciones(parser):
     parser.add_argument("--repetir", action="store_true",
                         help="Volver a correr también las consultas que ya tienen resultado")
     parser.add_argument("--ids", nargs="*", help="Solo estas consultas (por ejemplo: bird-518)")
+    parser.add_argument("--repeticiones", type=int, default=1,
+                        help="Veces que se corre cada consulta (se guarda la mediana); por ejemplo 3")
 
 
 def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maximo=None,
-           repetir=False, ids=None):
+           repetir=False, ids=None, repeticiones=1):
     """Corre `generar(fila, ruta) -> sql` en cada consulta y guarda los resultados.
 
     Sigue donde se quedó: salta las consultas que ya tienen resultado en el CSV (las
     PENDIENTES sí se vuelven a correr), salvo con `repetir`. `maximo` limita cuántas se
     corren en esta vez. El CSV se guarda después de cada consulta.
     `preparar(ruta)` (opcional) se llama una vez por base de datos, antes de sus consultas.
-    `ejecutor(ruta, sql)` (opcional): ver calificar."""
+    `ejecutor(ruta, sql)` (opcional): ver calificar.
+    `repeticiones`: cada consulta se corre esas veces. En el CSV queda la mediana de tiempo,
+    tokens y llamadas, el rango intercuartil del tiempo, cuántas repeticiones acertaron y
+    cuántas versiones distintas de SQL generó; cada repetición queda en
+    <herramienta>_ejecuciones.csv."""
     muestra = cargar_muestra(grupos)
     if ids:
         muestra = muestra[muestra.id.isin(ids)]
@@ -295,7 +320,9 @@ def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maxi
     viejo = pd.read_csv(ruta_csv) if os.path.exists(ruta_csv) else pd.DataFrame()
     hechas = set()
     if len(viejo) and not repetir:
-        hechas = set(viejo[~viejo.sin_respuesta_llm.astype(bool)].id.astype(str))
+        reps = viejo["repeticiones"].fillna(1) if "repeticiones" in viejo else 1
+        listas = viejo[~viejo.sin_respuesta_llm.astype(bool) & (reps >= repeticiones)]
+        hechas = set(listas.id.astype(str))
     porhacer = muestra[~muestra.id.astype(str).isin(hechas)]
     if maximo is not None:
         porhacer = porhacer.head(maximo)
@@ -315,6 +342,14 @@ def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maxi
         todo.sort_values(["grupo", "benchmark", "id"]).to_csv(ruta_csv, index=False)
         return todo
 
+    ruta_ejec = os.path.join(SALIDA, f"{nombre}_ejecuciones.csv")
+
+    def guardar_ejecuciones(c):
+        previas = pd.read_csv(ruta_ejec) if os.path.exists(ruta_ejec) else pd.DataFrame()
+        if len(previas):
+            previas = previas[previas.id.astype(str) != str(c.id.iloc[0])]
+        pd.concat([previas, c], ignore_index=True).to_csv(ruta_ejec, index=False)
+
     filas, preparadas = [], set()
     todo = guardar(filas) if len(viejo) else pd.DataFrame()
     for _, f in porhacer.iterrows():
@@ -326,36 +361,74 @@ def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maxi
         if preparar and ruta not in preparadas:
             preparar(ruta)
             preparadas.add(ruta)
-        uso = generar.uso
-        uso.reiniciar()
-        ESPERADO["segundos"] = 0.0
-        inicio, error, sin_servicio = time.time(), "", False
-        try:
-            sql = limpiar_sql(generar(f, ruta))
-        except ServicioNoDisponible as e:
-            sql, error, sin_servicio = "", f"sin respuesta del LLM: {e}", True
-        except Exception as e:
-            detalle = getattr(e, "body", None) or str(e)
-            sql, error = "", f"la herramienta falló: {type(e).__name__}: {str(detalle)[:300]}"
-        segundos = round(time.time() - inicio - ESPERADO["segundos"], 1)
-        acierto, error_cal = calificar(ruta, sql, f["sql"], ejecutor) if not error else (False, error)
+        corridas = []
+        for rep in range(1, repeticiones + 1):
+            uso = generar.uso
+            uso.reiniciar()
+            ESPERADO["segundos"] = 0.0
+            inicio, error, sin_servicio = time.time(), "", False
+            try:
+                sql = limpiar_sql(generar(f, ruta))
+            except ServicioNoDisponible as e:
+                sql, error, sin_servicio = "", f"sin respuesta del LLM: {e}", True
+            except Exception as e:
+                detalle = getattr(e, "body", None) or str(e)
+                sql, error = "", f"la herramienta falló: {type(e).__name__}: {str(detalle)[:300]}"
+            segundos = round(time.time() - inicio - ESPERADO["segundos"], 1)
+            acierto, error_cal = (calificar(ruta, sql, f["sql"], ejecutor) if not error
+                                  else (False, error))
+            corridas.append({"id": f["id"], "repeticion": rep, "sql_generado": sql,
+                             "sql_normalizado": normalizar_sql(sql), "acierto": acierto,
+                             "error": error or error_cal, "sin_respuesta_llm": sin_servicio,
+                             "llamadas_llm": uso.llamadas, "tokens_entrada": uso.entrada,
+                             "tokens_salida": uso.salida, "segundos": segundos,
+                             "fecha": time.strftime("%Y-%m-%d %H:%M:%S")})
+            marca = "ACIERTO" if acierto else ("PENDIENTE" if sin_servicio else "FALLO")
+            etiqueta = f" ({rep}/{repeticiones})" if repeticiones > 1 else ""
+            print(f"{f['grupo']} {f['benchmark']:6} {f['id']:12}{etiqueta} {marca:9} "
+                  f"{segundos:6.1f} s {uso.entrada:6} entrada + {uso.salida:5} salida  "
+                  f"{(error or error_cal)[:110]}")
+            if sin_servicio:
+                break
+        c = pd.DataFrame(corridas)
+        pendiente = bool(c.sin_respuesta_llm.any())
+        if not pendiente:
+            guardar_ejecuciones(c)
+        validas = c[~c.sin_respuesta_llm]
+        if not len(validas):
+            validas = c
+        q1, q3 = validas.segundos.quantile([0.25, 0.75])
         filas.append({"herramienta": herramienta, "modelo": modelo, "grupo": f["grupo"],
                       "benchmark": f["benchmark"], "id": f["id"], "db_id": f["db_id"],
                       "nivel": f["nivel"], "pregunta": f["pregunta"], "sql_correcto": f["sql"],
-                      "sql_generado": sql, "acierto": acierto, "error": error or error_cal,
-                      "sin_respuesta_llm": sin_servicio,
-                      "llamadas_llm": uso.llamadas, "tokens_entrada": uso.entrada,
-                      "tokens_salida": uso.salida, "segundos": segundos})
+                      "sql_generado": validas.sql_generado.iloc[0],
+                      # acierto por mayoría de las repeticiones
+                      "acierto": bool(validas.acierto.sum() * 2 > len(validas)),
+                      "error": validas.error.iloc[0], "sin_respuesta_llm": pendiente,
+                      "llamadas_llm": validas.llamadas_llm.median(),
+                      "tokens_entrada": validas.tokens_entrada.median(),
+                      "tokens_salida": validas.tokens_salida.median(),
+                      "segundos": round(validas.segundos.median(), 1),
+                      "repeticiones": 0 if pendiente else len(validas),
+                      "aciertos_repeticiones": f"{int(validas.acierto.sum())}/{len(validas)}",
+                      "segundos_iqr": round(q3 - q1, 1),
+                      "versiones_sql": validas.sql_normalizado.nunique(),
+                      "versiones_sql_texto": validas.sql_generado.map(
+                          lambda x: " ".join(str(x).split())).nunique(),
+                      "tokens_entrada_total": int(c.tokens_entrada.sum()),
+                      "tokens_salida_total": int(c.tokens_salida.sum())})
         todo = guardar(filas)
-        marca = "ACIERTO" if acierto else ("PENDIENTE" if sin_servicio else "FALLO")
-        print(f"{f['grupo']} {f['benchmark']:6} {f['id']:12} {marca:9} {segundos:6.1f} s "
-              f"{uso.entrada:6} entrada + {uso.salida:5} salida  {(error or error_cal)[:120]}")
+        if repeticiones > 1 and not pendiente:
+            ult = filas[-1]
+            print(f"   mediana {ult['segundos']} s (IQR {ult['segundos_iqr']} s), aciertos "
+                  f"{ult['aciertos_repeticiones']}, versiones de SQL: {ult['versiones_sql']}")
     if not len(todo):
         todo = guardar(filas)
     total = pd.DataFrame(filas)
     if len(total):
         validas = total[~total.sin_respuesta_llm]
-        ent, sal = int(total.tokens_entrada.sum()), int(total.tokens_salida.sum())
+        ent = int(total.get("tokens_entrada_total", total.tokens_entrada).sum())
+        sal = int(total.get("tokens_salida_total", total.tokens_salida).sum())
         print(f"\nEsta vez: {int(validas.acierto.sum())} de {len(validas)} aciertos. Tokens: "
               f"{ent} de entrada y {sal} de salida (costo estimado: {costo(ent, sal):.4f} USD).")
     if len(todo):

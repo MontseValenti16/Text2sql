@@ -218,7 +218,8 @@ def main():
         return list(zip(*[columna.to_pylist() for columna in tabla.columns]))
 
     generar.uso = uso
-    comun.probar("WrenAI", generar, args.grupos, preparar, ejecutor=ejecutar_con_wren, maximo=args.max, repetir=args.repetir, ids=args.ids)
+    comun.probar("WrenAI", generar, args.grupos, preparar, ejecutor=ejecutar_con_wren, maximo=args.max, repetir=args.repetir, ids=args.ids,
+                 repeticiones=args.repeticiones)
 
 
 if __name__ == "__main__":
