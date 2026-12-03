@@ -60,7 +60,8 @@ def main():
             return estado[ruta].generate_sql(comun.pregunta_completa(fila))
 
     generar.uso = uso
-    comun.probar("Vanna", generar, args.grupos, preparar, maximo=args.max, repetir=args.repetir, ids=args.ids)
+    comun.probar("Vanna", generar, args.grupos, preparar, maximo=args.max, repetir=args.repetir, ids=args.ids,
+                 repeticiones=args.repeticiones)
 
 
 if __name__ == "__main__":

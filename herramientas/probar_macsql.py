@@ -110,7 +110,8 @@ def main():
         return sql
 
     generar.uso = uso
-    comun.probar("MAC-SQL", generar, args.grupos, preparar, maximo=args.max, repetir=args.repetir, ids=args.ids)
+    comun.probar("MAC-SQL", generar, args.grupos, preparar, maximo=args.max, repetir=args.repetir, ids=args.ids,
+                 repeticiones=args.repeticiones)
 
 
 if __name__ == "__main__":

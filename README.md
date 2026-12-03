@@ -343,6 +343,18 @@ muy distinto: en Groq, gpt-oss-120b cuesta 0.15 USD por millón de tokens de ent
 de salida (noviembre de 2026). Al final de cada corrida se muestra el costo estimado
 (`PRECIO_ENTRADA` y `PRECIO_SALIDA` se pueden cambiar en `.env`).
 
+**Repeticiones** (`--repeticiones 3`): cada consulta se corre varias veces, porque el
+tiempo puede variar por otros procesos de la computadora o por el servidor del LLM. En el
+CSV queda la mediana del tiempo, de los tokens y de las llamadas (la mediana no se mueve
+por un valor atípico), el rango intercuartil del tiempo (`segundos_iqr`; si es grande
+respecto a la mediana, conviene repetir), el acierto por mayoría
+(`aciertos_repeticiones`, por ejemplo 2/3) y cuántas versiones distintas de SQL generó
+(`versiones_sql`: no cuenta espacios, mayúsculas ni el orden de las condiciones unidas con
+AND; sí cuenta el orden de las columnas del SELECT y cualquier otro cambio;
+`versiones_sql_texto` solo ignora espacios). Cada repetición queda en
+`resultados/herramientas/<herramienta>_ejecuciones.csv`. Las repeticiones multiplican los
+tokens: con el plan gratuito de Groq, tres repeticiones triplican los días de ejecución.
+
 Cada script **sigue donde se quedó**: salta las consultas que ya tienen resultado en su
 CSV (las PENDIENTES sí se vuelven a correr) y guarda el CSV después de cada consulta.
 `--max N` limita cuántas consultas nuevas se corren esa vez (con el plan gratuito de Groq,
