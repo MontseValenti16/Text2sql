@@ -191,10 +191,45 @@ def sql_final(mensajes):
     return final
 
 
+def reemplazar_ormsgpack_si_esta_bloqueado():
+    """En Windows, el Control de aplicaciones puede bloquear la DLL de ormsgpack.
+
+    LangGraph (debajo de create_agent) importa ormsgpack al arrancar, pero solo lo usa para
+    guardar checkpoints del agente, y aquí no se usan. Si no se puede cargar, se registra un
+    módulo de reemplazo; si algo intentara usarlo, falla con un mensaje claro.
+    """
+    try:
+        import ormsgpack  # noqa: F401
+        return
+    except ImportError as e:
+        motivo = e
+
+    import types
+
+    def no_disponible(*args, **kwargs):
+        raise RuntimeError(f"ormsgpack no se pudo cargar en este equipo ({motivo})")
+
+    class Ext:
+        def __init__(self, code, data):
+            self.code, self.data = code, data
+
+    modulo = types.ModuleType("ormsgpack")
+    modulo.Ext = Ext
+    modulo.MsgpackEncodeError = type("MsgpackEncodeError", (TypeError,), {})
+    modulo.MsgpackDecodeError = type("MsgpackDecodeError", (ValueError,), {})
+    modulo.packb = modulo.unpackb = no_disponible
+    # Las constantes OPT_* solo se usan al serializar; cualquier nombre que falte da 0.
+    modulo.__getattr__ = lambda nombre: 0 if nombre.startswith("OPT_") else no_disponible()
+    sys.modules["ormsgpack"] = modulo
+    print("Aviso: Windows bloqueó ormsgpack; se usa un reemplazo (no afecta la prueba: "
+          "solo sirve para guardar checkpoints, que aquí no se usan).\n")
+
+
 def main():
     p = argparse.ArgumentParser()
     comun.agregar_opciones(p)
     args = p.parse_args()
+    reemplazar_ormsgpack_si_esta_bloqueado()
     from langchain.agents import create_agent
 
     llm, uso = crear_modelo()
