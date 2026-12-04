@@ -219,7 +219,7 @@ def main():
 
     generar.uso = uso
     comun.probar("WrenAI", generar, args.grupos, preparar, ejecutor=ejecutar_con_wren, maximo=args.max, repetir=args.repetir, ids=args.ids,
-                 repeticiones=args.repeticiones)
+                 ronda=args.ronda)
 
 
 if __name__ == "__main__":

@@ -165,7 +165,7 @@ def main():
 
     generar.uso = uso
     comun.probar("DIN-SQL", generar, args.grupos, maximo=args.max, repetir=args.repetir, ids=args.ids,
-                 repeticiones=args.repeticiones)
+                 ronda=args.ronda)
 
 
 if __name__ == "__main__":
