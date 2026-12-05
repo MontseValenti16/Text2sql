@@ -253,11 +253,71 @@ def reemplazar_ormsgpack_si_esta_bloqueado():
           "solo sirve para guardar checkpoints, que aquí no se usan).\n")
 
 
+def reemplazar_opendal_si_esta_bloqueado():
+    """En Windows, el Control de aplicaciones puede bloquear la DLL de opendal.
+
+    El conector DuckDB de WrenAI solo usa opendal para listar los archivos .duckdb de una
+    carpeta local (Operator("fs", root=...).list y .stat). Si no se puede cargar, se registra
+    un reemplazo en Python puro que hace lo mismo con os.
+    """
+    try:
+        import opendal  # noqa: F401
+        return
+    except ImportError:
+        pass
+
+    import types
+
+    class Modo:
+        def __init__(self, es_carpeta):
+            self._carpeta = es_carpeta
+
+        def is_dir(self):
+            return self._carpeta
+
+        def is_file(self):
+            return not self._carpeta
+
+    class Entrada:
+        def __init__(self, ruta):
+            self.path = ruta
+
+    class Metadatos:
+        def __init__(self, es_carpeta):
+            self.mode = Modo(es_carpeta)
+            self.is_dir = es_carpeta
+
+    class Operator:
+        def __init__(self, esquema, root="/", **_):
+            if esquema != "fs":
+                raise RuntimeError(f"opendal no se pudo cargar; el reemplazo solo maneja 'fs', no '{esquema}'")
+            self.raiz = root
+
+        def _local(self, ruta):
+            return os.path.join(self.raiz, ruta.lstrip("/"))
+
+        def list(self, ruta="/"):
+            carpeta = self._local(ruta)
+            for nombre in sorted(os.listdir(carpeta)):
+                es_carpeta = os.path.isdir(os.path.join(carpeta, nombre))
+                yield Entrada(ruta.lstrip("/") + nombre + ("/" if es_carpeta else ""))
+
+        def stat(self, ruta):
+            return Metadatos(os.path.isdir(self._local(ruta)))
+
+    modulo = types.ModuleType("opendal")
+    modulo.Operator = Operator
+    sys.modules["opendal"] = modulo
+    print("Aviso: Windows bloqueó opendal; se usa un reemplazo (solo lista los archivos "
+          ".duckdb de la carpeta local, igual que el original).\n")
+
+
 def main():
     p = argparse.ArgumentParser()
     comun.agregar_opciones(p)
     args = p.parse_args()
     reemplazar_ormsgpack_si_esta_bloqueado()
+    reemplazar_opendal_si_esta_bloqueado()
     from langchain.agents import create_agent
 
     llm, uso = crear_modelo()
