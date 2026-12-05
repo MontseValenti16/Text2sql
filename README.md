@@ -339,8 +339,8 @@ python herramientas/probar_wrenai.py --max 20
 
 Los tokens de **entrada** (el prompt: pregunta, esquema, ejemplos) y de **salida** (lo que
 responde el modelo, incluido su razonamiento) se guardan por separado, porque su precio es
-muy distinto: en Groq, gpt-oss-120b cuesta 0.15 USD por millón de tokens de entrada y 0.60
-de salida (noviembre de 2026). Al final de cada corrida se muestra el costo estimado
+muy distinto: en Groq, gpt-oss-120b cuesta 0.33 USD por millón de tokens de entrada y 0.71
+de salida (desde el 1 de diciembre de 2026; antes, 0.15 y 0.60). Al final de cada corrida se muestra el costo estimado
 (`PRECIO_ENTRADA` y `PRECIO_SALIDA` se pueden cambiar en `.env`).
 
 **Rondas** (`--ronda 1`, `--ronda 2`, `--ronda 3`): cada medición se repite por rondas,

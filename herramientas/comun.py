@@ -253,10 +253,11 @@ def calificar(ruta, sql_generado, sql_correcto, ejecutor=None):
     return obtenido == esperado, ""
 
 
-# Precio de gpt-oss-120b en Groq, en USD por millón de tokens (noviembre de 2026). La salida
-# cuesta 4 veces más que la entrada. Se pueden cambiar en .env.
-PRECIO_ENTRADA = float(os.getenv("PRECIO_ENTRADA", "0.15"))
-PRECIO_SALIDA = float(os.getenv("PRECIO_SALIDA", "0.60"))
+# Precio de gpt-oss-120b en Groq, en USD por millón de tokens, desde el 1 de diciembre de 2026
+# (antes: 0.15 y 0.60). Coincide con el costo que muestra la consola de Groq. Se pueden
+# cambiar en .env.
+PRECIO_ENTRADA = float(os.getenv("PRECIO_ENTRADA", "0.33"))
+PRECIO_SALIDA = float(os.getenv("PRECIO_SALIDA", "0.71"))
 
 
 def costo(entrada, salida):
