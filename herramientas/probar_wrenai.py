@@ -191,6 +191,34 @@ def sql_final(mensajes):
     return final
 
 
+def guardar_conversacion(id_consulta, mensajes):
+    """Si el agente no dejó SQL, guarda su conversación y muestra el primer error de WrenAI.
+
+    Queda en data/wren/conversaciones/<id>.txt (no se sube a GitHub)."""
+    carpeta = os.path.join(CARPETA_WREN, "conversaciones")
+    os.makedirs(carpeta, exist_ok=True)
+    lineas, primer_error = [], ""
+    for m in mensajes:
+        tipo = type(m).__name__
+        lineas.append(f"===== {tipo} {getattr(m, 'name', '') or ''}")
+        for llamada in getattr(m, "tool_calls", None) or []:
+            lineas.append(f"-> {llamada['name']}({json.dumps(llamada['args'], ensure_ascii=False)})")
+        texto = str(m.content)
+        lineas.append(texto[:4000])
+        es_error = tipo == "ToolMessage" and (
+            getattr(m, "status", "") == "error" or re.search(r"""["']ok["']\s*:\s*(false|False)""", texto))
+        if es_error and not primer_error:
+            primer_error = f"{getattr(m, 'name', '')}: {texto[:400]}"
+    with open(os.path.join(carpeta, f"{id_consulta}.txt"), "w", encoding="utf-8") as archivo:
+        archivo.write("\n".join(lineas))
+    llamadas = [l["name"] for m in mensajes for l in (getattr(m, "tool_calls", None) or [])]
+    print(f"    Herramientas que llamó el agente: {', '.join(llamadas) or 'ninguna'}")
+    if primer_error:
+        print(f"    Primer error de WrenAI: {primer_error}")
+    else:
+        print(f"    Última respuesta del agente: {str(mensajes[-1].content)[:300]}")
+
+
 def reemplazar_ormsgpack_si_esta_bloqueado():
     """En Windows, el Control de aplicaciones puede bloquear la DLL de ormsgpack.
 
@@ -246,7 +274,10 @@ def main():
         respuesta = estado[ruta][1].invoke(
             {"messages": [{"role": "user", "content": comun.pregunta_completa(fila)}]},
             {"recursion_limit": LIMITE_PASOS})
-        return sql_final(respuesta["messages"])
+        sql = sql_final(respuesta["messages"])
+        if not sql:
+            guardar_conversacion(fila["id"], respuesta["messages"])
+        return sql
 
     def ejecutar_con_wren(ruta, sql):
         tabla = estado[ruta][0].query(sql)
