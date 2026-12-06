@@ -9,6 +9,8 @@ Piezas comunes para probar las herramientas Text2SQL con las mismas reglas:
 - Mismo registro: SQL generado, acierto, tokens, llamadas al LLM y tiempo de cada consulta,
   en resultados/herramientas/<herramienta>.csv.
 """
+import csv
+import io
 import os
 import re
 import sqlite3
@@ -260,6 +262,21 @@ PRECIO_ENTRADA = float(os.getenv("PRECIO_ENTRADA", "0.33"))
 PRECIO_SALIDA = float(os.getenv("PRECIO_SALIDA", "0.71"))
 
 
+def leer_resultados(ruta):
+    """Lee un CSV de resultados aunque un editor lo haya guardado con columnas alineadas.
+
+    Extensiones como Rainbow CSV (botón Align) rellenan cada celda con espacios. Aquí se
+    quitan antes de que pandas lea el archivo, así que los tipos quedan como siempre."""
+    if not os.path.exists(ruta):
+        return pd.DataFrame()
+    with open(ruta, newline="", encoding="utf-8") as archivo:
+        filas = [[celda.strip() for celda in fila] for fila in csv.reader(archivo)]
+    texto = io.StringIO()
+    csv.writer(texto).writerows(filas)
+    texto.seek(0)
+    return pd.read_csv(texto)
+
+
 def costo(entrada, salida):
     """Costo estimado en USD si se pagara el uso (en el plan gratuito no se paga)."""
     return (entrada * PRECIO_ENTRADA + salida * PRECIO_SALIDA) / 1e6
@@ -321,8 +338,8 @@ def probar(herramienta, generar, grupos=None, preparar=None, ejecutor=None, maxi
     nombre = herramienta.lower().replace(" ", "_")
     ruta_csv = os.path.join(SALIDA, f"{nombre}.csv")
     ruta_ejec = os.path.join(SALIDA, f"{nombre}_ejecuciones.csv")
-    viejo = pd.read_csv(ruta_csv) if os.path.exists(ruta_csv) else pd.DataFrame()
-    ejec = pd.read_csv(ruta_ejec) if os.path.exists(ruta_ejec) else pd.DataFrame()
+    viejo = leer_resultados(ruta_csv)
+    ejec = leer_resultados(ruta_ejec)
     if len(ejec) and "ronda" not in ejec and "repeticion" in ejec:
         ejec = ejec.rename(columns={"repeticion": "ronda"})
     # Resultados anteriores a las rondas: cuentan como ronda 1
