@@ -49,6 +49,31 @@ def tablas_de(con):
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
 
 
+def tipos_uniformes(df):
+    """SQLite deja mezclar tipos en una columna (p. ej. números y '' en wta_1); DuckDB no.
+
+    Si una columna mezcla números con textos vacíos, los vacíos pasan a NULL y queda numérica.
+    Si mezcla números con otros textos, toda la columna queda como texto."""
+    import pandas as pd
+    for col in df.columns:
+        if df[col].dtype != object:
+            continue
+        valores = df[col].dropna()
+        tipos = {type(v) for v in valores}
+        if len(tipos) <= 1:
+            continue
+        sin_vacios = valores[~valores.map(lambda v: isinstance(v, str) and v.strip() == "")]
+        if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in sin_vacios):
+            numeros = pd.to_numeric(df[col].map(
+                lambda v: None if isinstance(v, str) and v.strip() == "" else v))
+            if all(isinstance(v, int) for v in sin_vacios):
+                numeros = numeros.astype("Int64")  # enteros con NULL, sin pasar a decimales
+            df[col] = numeros
+        else:
+            df[col] = df[col].map(lambda v: None if v is None else str(v))
+    return df
+
+
 def a_duckdb(ruta_sqlite, ruta_duckdb):
     """Copia todas las tablas de la base SQLite a un archivo DuckDB."""
     import duckdb
@@ -65,6 +90,7 @@ def a_duckdb(ruta_sqlite, ruta_duckdb):
     destino = duckdb.connect(temporal)
     for tabla in tablas_de(origen):
         df = pd.read_sql_query(f'SELECT * FROM "{tabla}"', origen)
+        df = tipos_uniformes(df)
         destino.register("df_temporal", df)
         destino.execute(f'CREATE TABLE "{tabla}" AS SELECT * FROM df_temporal')
         destino.unregister("df_temporal")
