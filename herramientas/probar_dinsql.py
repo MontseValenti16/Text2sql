@@ -12,6 +12,12 @@ ejemplos y las funciones que los arman. Solo se cambia, desde este script:
   pasos para cada consulta de la muestra, pero sin reintentar para siempre.
 - Si el modelo repite el "SELECT" con el que termina el prompt de autocorrección, no se
   duplica.
+- Formato de las respuestas: los prompts de DIN-SQL esperan texto plano ("SQL: ..." en la
+  generación y la consulta sin más en la autocorrección), pero los modelos de chat actuales
+  suelen responder con títulos en markdown y bloques ```sql```. Si no aparece "SQL: ", se
+  toma el último bloque de código de la respuesta (sql_de_respuesta), y en la
+  autocorrección se toma el bloque de código antes de aplicar los cortes, para que el corte
+  en la línea en blanco no se lleve la consulta.
 - La descripción de esquemas: se juntan las de Spider y BIRD (los ejemplos de DIN-SQL usan
   la base college_2 de Spider) y las llaves primarias compuestas de BIRD se separan en
   llaves simples, porque el código de DIN-SQL solo admite estas.
@@ -26,6 +32,7 @@ Uso (desde la carpeta del proyecto, con el entorno activado):
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -38,6 +45,33 @@ REPO = "https://github.com/MohammadrezaPourreza/Few-shot-NL2SQL-with-prompting"
 COMMIT = "0474801616130413b024fd008b016a190684649e"
 CARPETA = os.path.join(comun.RAIZ, "herramientas", "externas", "DIN-SQL")
 INTENTOS = 3  # el original reintenta para siempre
+
+
+def ultimo_bloque(texto):
+    """Contenido del último bloque ```...``` de la respuesta, o None si no hay."""
+    bloques = re.findall(r"```(?:sql|sqlite)?\s*(.*?)```", texto, re.S | re.I)
+    return bloques[-1].strip() if bloques else None
+
+
+def sql_de_respuesta(texto):
+    """La consulta de la etapa de generación: tras "SQL: " como en el original, o, si el
+    modelo respondió en markdown, el último bloque de código. None si no hay ninguna."""
+    if "SQL: " in texto:
+        resto = texto.split("SQL: ")[1]
+        return ultimo_bloque(resto) or resto
+    return ultimo_bloque(texto)
+
+
+def sql_de_depuracion(completo):
+    """La consulta de la etapa de autocorrección. El original corta en "#", ";" y la línea en
+    blanco; si el modelo la puso en un bloque de código, se toma el bloque y se corta en ";"."""
+    bloque = ultimo_bloque(completo)
+    if bloque is not None:
+        return bloque.split(";")[0]
+    texto = completo
+    for corte in ["#", ";", "\n\n"]:
+        texto = texto.split(corte)[0]
+    return texto
 
 
 def cargar_din_sql():
@@ -116,7 +150,8 @@ def main():
                     raise
 
     generacion = lambda prompt: llamar(prompt, ["Q:"])  # noqa: E731  (GPT4_generation)
-    depuracion = lambda prompt: llamar(prompt, ["#", ";", "\n\n"])  # noqa: E731  (GPT4_debug)
+    # GPT4_debug: los cortes se aplican en sql_de_depuracion, después de sacar el bloque de código
+    depuracion = lambda prompt: sql_de_depuracion(llamar(prompt, []))  # noqa: E731
 
     def generar(fila, ruta):
         # Mismos pasos que el ciclo principal de DIN-SQL.py
@@ -138,12 +173,11 @@ def main():
             clase = '"NESTED"'
         if '"EASY"' in clase:
             sql = con_intentos(generacion, din["easy_prompt_maker"](pregunta, db, schema_links))
+            # El prompt fácil termina en "SQL:" y el original usa la respuesta tal cual
+            sql = sql_de_respuesta(sql) or sql
         elif '"NON-NESTED"' in clase:
             sql = con_intentos(generacion, din["medium_prompt_maker"](pregunta, db, schema_links))
-            try:
-                sql = sql.split("SQL: ")[1]
-            except IndexError:
-                sql = "SELECT"
+            sql = sql_de_respuesta(sql) or "SELECT"
         else:
             try:
                 subpreguntas = clasificacion.split('questions = ["')[1].split('"]')[0]
@@ -151,10 +185,7 @@ def main():
                 subpreguntas = ""
             sql = con_intentos(generacion, din["hard_prompt_maker"](pregunta, db, schema_links,
                                                                     subpreguntas))
-            try:
-                sql = sql.split("SQL: ")[1]
-            except IndexError:
-                sql = "SELECT"
+            sql = sql_de_respuesta(sql) or "SELECT"
         corregido = con_intentos(depuracion, din["debuger"](pregunta, db, sql)).replace("\n", " ")
         corregido = comun.limpiar_sql(corregido)
         # El prompt termina en "SELECT" para que el modelo lo continúe; los modelos de chat
