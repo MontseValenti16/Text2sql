@@ -12,6 +12,8 @@ ejemplos y las funciones que los arman. Solo se cambia, desde este script:
   pasos para cada consulta de la muestra, pero sin reintentar para siempre.
 - Si el modelo repite el "SELECT" con el que termina el prompt de autocorrección, no se
   duplica, y tampoco se antepone si la consulta empieza con WITH o con un comentario.
+- El original junta las líneas de la consulta corregida en una; antes se quitan los
+  comentarios "-- ...", que los modelos actuales agregan y que se tragarían el resto.
 - Formato de las respuestas: los prompts de DIN-SQL esperan texto plano ("SQL: ..." en la
   generación y la consulta sin más en la autocorrección), pero los modelos de chat actuales
   suelen responder con títulos en markdown y bloques ```sql```. Si no aparece "SQL: ", se
@@ -60,6 +62,28 @@ def sql_de_respuesta(texto):
         resto = texto.split("SQL: ")[1]
         return ultimo_bloque(resto) or resto
     return ultimo_bloque(texto)
+
+
+def sin_comentarios_de_linea(sql):
+    """Quita los comentarios "-- ..." hasta el fin de la línea, sin tocar los textos entre comillas."""
+    salida, comilla, i = [], None, 0
+    while i < len(sql):
+        c = sql[i]
+        if comilla:
+            salida.append(c)
+            if c == comilla:
+                comilla = None
+        elif c in "'\"`":
+            comilla = c
+            salida.append(c)
+        elif sql.startswith("--", i):
+            while i < len(sql) and sql[i] != "\n":
+                i += 1
+            continue
+        else:
+            salida.append(c)
+        i += 1
+    return "".join(salida)
 
 
 def sql_de_depuracion(completo):
@@ -186,7 +210,10 @@ def main():
             sql = con_intentos(generacion, din["hard_prompt_maker"](pregunta, db, schema_links,
                                                                     subpreguntas))
             sql = sql_de_respuesta(sql) or "SELECT"
-        corregido = con_intentos(depuracion, din["debuger"](pregunta, db, sql)).replace("\n", " ")
+        corregido = con_intentos(depuracion, din["debuger"](pregunta, db, sql))
+        # El original junta las líneas en una; antes se quitan los comentarios "-- ...", que si
+        # no se tragarían el resto de la consulta.
+        corregido = sin_comentarios_de_linea(corregido).replace("\n", " ")
         corregido = comun.limpiar_sql(corregido)
         # El prompt termina en "SELECT" para que el modelo lo continúe; los modelos de chat
         # a veces repiten la palabra, y no hay que duplicarla.
