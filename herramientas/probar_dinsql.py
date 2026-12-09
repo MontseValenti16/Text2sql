@@ -11,7 +11,7 @@ ejemplos y las funciones que los arman. Solo se cambia, desde este script:
 - El ciclo principal, que en el original lee un archivo dev.json: aquí se repiten los mismos
   pasos para cada consulta de la muestra, pero sin reintentar para siempre.
 - Si el modelo repite el "SELECT" con el que termina el prompt de autocorrección, no se
-  duplica.
+  duplica, y tampoco se antepone si la consulta empieza con WITH o con un comentario.
 - Formato de las respuestas: los prompts de DIN-SQL esperan texto plano ("SQL: ..." en la
   generación y la consulta sin más en la autocorrección), pero los modelos de chat actuales
   suelen responder con títulos en markdown y bloques ```sql```. Si no aparece "SQL: ", se
@@ -190,8 +190,10 @@ def main():
         corregido = comun.limpiar_sql(corregido)
         # El prompt termina en "SELECT" para que el modelo lo continúe; los modelos de chat
         # a veces repiten la palabra, y no hay que duplicarla.
-        if corregido.upper().startswith("SELECT"):
-            return corregido
+        # Tampoco si la consulta ya empieza con WITH (CTE) o con un comentario.
+        sin_comentarios = re.sub(r"^(\s*(--[^\n]*\n|/\*.*?\*/))*\s*", "", corregido, flags=re.S)
+        if sin_comentarios.upper().startswith(("SELECT", "WITH")):
+            return sin_comentarios
         return "SELECT " + corregido
 
     generar.uso = uso
