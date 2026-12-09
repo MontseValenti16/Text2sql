@@ -247,12 +247,13 @@ def calificar(ruta, sql_generado, sql_correcto, ejecutor=None):
     if not sql_generado:
         return False, "no generó SQL"
     try:
-        obtenido = set((ejecutor or ejecutar)(ruta, sql_generado))
+        obtenido = (ejecutor or ejecutar)(ruta, sql_generado)
     except Exception as e:
         return False, f"error al ejecutar: {str(e)[:300]}"
     if ejecutor:
+        # DuckDB puede devolver listas dentro de una celda; normalizar las pasa a texto
         return normalizar(obtenido) == normalizar(esperado), ""
-    return obtenido == esperado, ""
+    return set(obtenido) == esperado, ""
 
 
 # Precio de gpt-oss-120b en Groq, en USD por millón de tokens, desde el 1 de diciembre de 2026
