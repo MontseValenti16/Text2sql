@@ -378,6 +378,38 @@ demás herramientas. El SQL final del agente se ejecuta con WrenAI.
 Las consultas en las que el LLM no responde (saturación o cuota agotada) quedan como PENDIENTE y no
 cuentan como fallo; el tiempo de espera de los reintentos no se suma al de la herramienta.
 
+### Recalificar: modo BIRD, modo Spider y columnas de más
+
+```bash
+python herramientas/recalificar.py            # todas las herramientas, todas las rondas
+python herramientas/recalificar.py --herramientas wrenai
+```
+
+Vuelve a ejecutar los SQL ya guardados en `<herramienta>_ejecuciones.csv` (sin llamar al
+LLM) y le pone un código a cada corrida:
+
+| Código | Qué pasa |
+|---|---|
+| `acierto` | Mismas filas, con las columnas en el mismo orden |
+| `orden_columnas` | Mismas filas si se reordenan las columnas |
+| `columnas_de_mas` | Trae todas las columnas correctas, en cualquier orden, más otras que no se piden |
+| `fallo` | El resultado no coincide de ninguna de esas formas |
+| `error` | No generó SQL o el SQL no se pudo ejecutar |
+
+Con eso se reportan tres porcentajes:
+
+- **Modo BIRD** (`acierto`): el orden de las columnas cuenta, como en la evaluación de BIRD.
+  Es lo que califican los scripts `probar_*.py`.
+- **Modo Spider** (`acierto` + `orden_columnas`): el orden no cuenta, como en la evaluación
+  por ejecución de Spider, que prueba las columnas reordenadas.
+- **Incluyendo columnas de más**: además cuenta los resultados con columnas de más. No es
+  un acierto (rompería un programa que use el resultado), pero se reporta aparte.
+
+El acierto final de cada consulta es por mayoría de rondas. Guarda
+`resultados/herramientas/recalificacion.csv` (una fila por consulta, herramienta y ronda) y
+`recalificacion_resumen.csv` (aciertos por herramienta, ronda y modo). Como comprobación,
+avisa si el acierto estricto de alguna corrida no coincide con el que dio la prueba.
+
 ## Datos y créditos
 
 - Spider: Yu et al. (2018), https://yale-lily.github.io/spider ·
