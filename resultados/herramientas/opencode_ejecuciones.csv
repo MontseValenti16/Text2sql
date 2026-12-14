@@ -1,0 +1,41 @@
+id,ronda,sql_generado,sql_normalizado,acierto,error,sin_respuesta_llm,llamadas_llm,tokens_entrada,tokens_salida,segundos,fecha
+bird-1080,1,"SELECT COUNT(DISTINCT player_api_id) AS left_foot_low_workrate_count
+FROM Player_Attributes
+WHERE preferred_foot = 'left'
+  AND attacking_work_rate = 'low'",select count(distinct player_api_id) as left_foot_low_workrate_count from player_attributes where attacking_work_rate = 'low' and preferred_foot = 'left',False,,False,1,4125,222,5.1,2026-12-14 19:18:53
+bird-240,1,"SELECT DISTINCT element
+FROM atom
+WHERE molecule_id = 'TR004'",select distinct element from atom where molecule_id = 'tr004',True,,False,1,2381,113,4.5,2026-12-14 19:18:57
+bird-356,1,"SELECT COUNT(*) AS infinite_power_cards
+FROM cards
+WHERE power = '*'",select count(*) as infinite_power_cards from cards where power = '*',True,,False,1,3084,75,4.8,2026-12-14 19:18:48
+bird-422,1,"SELECT language
+FROM foreign_data
+WHERE multiverseid = 149934",select language from foreign_data where multiverseid = 149934,True,,False,1,3100,223,5.8,2026-12-14 19:18:33
+bird-572,1,"SELECT ViewCount
+FROM posts
+WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer'",select viewcount from posts where title = 'integration of weka and/or rapidminer into informatica powercenter/developer',True,,False,1,3055,108,5.3,2026-12-14 19:18:38
+spider-1008,1,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)","select name from singer where birth_year in (1948, 1949)",True,,False,1,2205,71,4.5,2026-12-14 19:19:07
+spider-119,1,"SELECT MIN(Weight) AS SmallestWeight
+FROM cars_data
+WHERE Cylinders = 8 AND Year = 1974",select min(weight) as smallestweight from cars_data where cylinders = 8 and year = 1974,False,,False,1,2400,188,4.7,2026-12-14 19:19:11
+spider-325,1,"SELECT COUNT(*) AS template_count
+FROM Templates
+WHERE Template_Type_Code = 'CV'",select count(*) as template_count from templates where template_type_code = 'cv',True,,False,1,2305,88,4.6,2026-12-14 19:19:02
+spider-812,1,"SELECT *
+FROM city
+WHERE Population BETWEEN 160000 AND 900000",select * from city where population between 160000 and 900000,False,,False,1,2524,65,4.5,2026-12-14 19:18:43
+spider-818,1,"SELECT COUNT(*) AS total_countries
+FROM (
+    SELECT cl.CountryCode
+    FROM countrylanguage cl
+    JOIN (
+        SELECT CountryCode, MAX(Percentage) AS max_pct
+        FROM countrylanguage
+        GROUP BY CountryCode
+    ) mx ON cl.CountryCode = mx.CountryCode
+         AND cl.Percentage = mx.max_pct
+    WHERE cl.Language = 'Spanish'
+) AS sub","select count(*) as total_countries from (select cl.countrycode from countrylanguage as cl join (select countrycode, max(percentage) as max_pct from countrylanguage group by countrycode) as mx on cl.countrycode = mx.countrycode and cl.percentage = mx.max_pct where cl.language = 'spanish') as sub",False,,False,1,2526,264,5.0,2026-12-14 19:19:16
