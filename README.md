@@ -378,6 +378,24 @@ demás herramientas. El SQL final del agente se ejecuta con WrenAI.
 Las consultas en las que el LLM no responde (saturación o cuota agotada) quedan como PENDIENTE y no
 cuentan como fallo; el tiempo de espera de los reintentos no se suma al de la herramienta.
 
+### Punto de comparación: opencode con el esquema en texto
+
+Para ver qué aportan las herramientas frente al mismo modelo usado como agente general, se
+prueba [opencode](https://opencode.ai) con el mismo LLM. Por indicación del asesor recibe solo
+el esquema en texto, como Vanna: el DDL completo de la base, la pregunta (en BIRD, con su
+evidencia) y la petición de escribir una consulta de SQLite. Sus herramientas están
+desactivadas, así que no puede leer archivos ni ejecutar SQL.
+
+```bash
+npm install -g opencode-ai          # una vez (necesita Node.js)
+python herramientas/probar_opencode.py --grupos G1
+python herramientas/probar_opencode.py --ronda 1   # luego --ronda 2 y --ronda 3
+```
+
+El script genera la configuración en `data/opencode/opencode.json` (sin la clave, que pasa
+por una variable de entorno), usa el mismo proveedor y modelo de `.env` y guarda los
+resultados en `resultados/herramientas/opencode.csv`, igual que las demás herramientas.
+
 ### Recalificar: modo BIRD, modo Spider y columnas de más
 
 ```bash

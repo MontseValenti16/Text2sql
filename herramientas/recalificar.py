@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import comun  # noqa: E402
 
 CARPETA = os.path.join(comun.RAIZ, "resultados", "herramientas")
-HERRAMIENTAS = ["vanna", "mac-sql", "wrenai", "din-sql"]
+HERRAMIENTAS = ["vanna", "mac-sql", "wrenai", "din-sql", "opencode"]
 CODIGOS = ["acierto", "orden_columnas", "columnas_de_mas", "fallo", "error"]
 MODOS = {  # qué códigos cuentan como acierto en cada modo
     "modo_bird": {"acierto"},

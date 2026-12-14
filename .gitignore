@@ -19,3 +19,4 @@ data/cache_sql_correcto/
 # Registros de las herramientas
 resultados/herramientas/logs_*/
 herramientas/externas/
+data/opencode/
