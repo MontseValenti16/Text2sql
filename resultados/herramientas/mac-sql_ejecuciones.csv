@@ -1,0 +1,2318 @@
+id,ronda,sql_generado,sql_normalizado,acierto,error,sin_respuesta_llm,llamadas_llm,tokens_entrada,tokens_salida,segundos,fecha
+bird-1032,1,"SELECT
+    L.name,
+    M.match_cnt
+FROM (
+    SELECT
+        league_id,
+        COUNT(*) AS match_cnt
+    FROM Match
+    GROUP BY league_id
+) AS M
+JOIN League AS L
+    ON L.id = M.league_id
+WHERE M.match_cnt = (
+    SELECT
+        MAX(cnt)
+    FROM (
+        SELECT
+            COUNT(*) AS cnt
+        FROM Match
+        GROUP BY league_id
+    ) AS inner_cnt
+)","select l.name, m.match_cnt from (select league_id, count(*) as match_cnt from match group by league_id) as m join league as l on l.id = m.league_id where m.match_cnt = (select max(cnt) from (select count(*) as cnt from match group by league_id) as inner_cnt)",False,,False,2,9313,1269,72.1,2026-12-04 16:54:00
+bird-1032,2,"SELECT L.name,
+       M.match_cnt
+FROM   (
+        SELECT league_id,
+               COUNT(*) AS match_cnt
+        FROM   Match
+        GROUP BY league_id
+       ) M
+JOIN   League L
+       ON L.id = M.league_id
+WHERE  M.match_cnt = (
+        SELECT MAX(cnt)
+        FROM   (
+                SELECT COUNT(*) AS cnt
+                FROM   Match
+                GROUP BY league_id
+               ) t
+       )","select l.name, m.match_cnt from (select league_id, count(*) as match_cnt from match group by league_id) as m join league as l on l.id = m.league_id where m.match_cnt = (select max(cnt) from (select count(*) as cnt from match group by league_id) as t)",False,,False,2,9313,1183,6.8,2026-12-09 15:39:32
+bird-1032,3,"SELECT
+    L.name,
+    sub.match_cnt
+FROM (
+    SELECT
+        league_id,
+        COUNT(*) AS match_cnt
+    FROM Match
+    GROUP BY league_id
+) AS sub
+JOIN League AS L
+    ON sub.league_id = L.id
+ORDER BY sub.match_cnt DESC
+LIMIT 1","select l.name, sub.match_cnt from (select league_id, count(*) as match_cnt from match group by league_id) as sub join league as l on sub.league_id = l.id order by sub.match_cnt desc limit 1",True,,False,2,9313,1209,4.4,2026-12-14 18:30:42
+bird-1080,1,"SELECT COUNT(DISTINCT player_api_id) AS left_foot_low_workrate_cnt
+FROM Player_Attributes
+WHERE preferred_foot = 'left'
+  AND attacking_work_rate = 'low'",select count(distinct player_api_id) as left_foot_low_workrate_cnt from player_attributes where attacking_work_rate = 'low' and preferred_foot = 'left',False,,False,2,8307,1497,52.5,
+bird-1080,2,"SELECT COUNT(*) AS left_foot_low_workrate_cnt
+FROM Player_Attributes AS pa
+WHERE pa.`preferred_foot` = 'left'
+  AND pa.`attacking_work_rate` = 'low'","select count(*) as left_foot_low_workrate_cnt from player_attributes as pa where pa.""attacking_work_rate"" = 'low' and pa.""preferred_foot"" = 'left'",True,,False,2,10916,1333,46.8,2026-12-09 14:58:11
+bird-1080,3,"SELECT COUNT(DISTINCT player_api_id) AS left_foot_low_workrate_cnt
+FROM Player_Attributes
+WHERE preferred_foot = 'left'
+  AND attacking_work_rate = 'low'",select count(distinct player_api_id) as left_foot_low_workrate_cnt from player_attributes where attacking_work_rate = 'low' and preferred_foot = 'left',False,,False,2,10524,1798,41.5,2026-12-14 18:25:35
+bird-1092,1,"SELECT
+    L.name
+FROM League AS L
+JOIN (
+    SELECT
+        M.league_id,
+        COUNT(*) AS match_cnt
+    FROM Match AS M
+    WHERE M.season = '2008/2009'
+    GROUP BY M.league_id
+) AS C
+    ON L.id = C.league_id
+WHERE C.match_cnt = (
+    SELECT MAX(cnt) FROM (
+        SELECT
+            COUNT(*) AS cnt
+        FROM Match
+        WHERE season = '2008/2009'
+        GROUP BY league_id
+    )
+)","select l.name from league as l join (select m.league_id, count(*) as match_cnt from match as m where m.season = '2008/2009' group by m.league_id) as c on l.id = c.league_id where c.match_cnt = (select max(cnt) from (select count(*) as cnt from match where season = '2008/2009' group by league_id))",True,,False,2,9335,1270,24.3,2026-12-04 16:56:06
+bird-1092,2,"SELECT
+    L.name
+FROM League AS L
+JOIN (
+    SELECT
+        M.league_id,
+        COUNT(*) AS match_cnt
+    FROM Match AS M
+    WHERE M.season = '2008/2009'
+    GROUP BY M.league_id
+) AS C
+ON L.id = C.league_id
+WHERE C.match_cnt = (
+    SELECT MAX(cnt)
+    FROM (
+        SELECT
+            league_id,
+            COUNT(*) AS cnt
+        FROM Match
+        WHERE season = '2008/2009'
+        GROUP BY league_id
+    )
+)","select l.name from league as l join (select m.league_id, count(*) as match_cnt from match as m where m.season = '2008/2009' group by m.league_id) as c on l.id = c.league_id where c.match_cnt = (select max(cnt) from (select league_id, count(*) as cnt from match where season = '2008/2009' group by league_id))",True,,False,2,9335,1266,3.8,2026-12-09 15:41:14
+bird-1092,3,"SELECT L.`name`
+FROM   `Match` AS M
+JOIN   `League` AS L
+       ON M.`league_id` = L.`id`
+WHERE  M.`season` = '2008/2009'
+GROUP BY L.`id`, L.`name`
+HAVING COUNT(*) = (
+    SELECT MAX(sub.`match_cnt`)
+    FROM (
+        SELECT M2.`league_id`,
+               COUNT(*) AS `match_cnt`
+        FROM   `Match` AS M2
+        WHERE  M2.`season` = '2008/2009'
+        GROUP BY M2.`league_id`
+    ) AS sub
+)","select l.""name"" from ""match"" as m join ""league"" as l on m.""league_id"" = l.""id"" where m.""season"" = '2008/2009' group by l.""id"", l.""name"" having count(*) = (select max(sub.""match_cnt"") from (select m2.""league_id"", count(*) as ""match_cnt"" from ""match"" as m2 where m2.""season"" = '2008/2009' group by m2.""league_id"") as sub)",True,,False,2,9322,1306,5.1,2026-12-14 18:30:57
+bird-1094,1,"SELECT ((a.overall_rating - b.overall_rating) * 100.0) / b.overall_rating AS rating_percentage_higher
+FROM (
+        SELECT PA.overall_rating
+        FROM Player_Attributes AS PA
+        JOIN Player AS P
+          ON PA.player_api_id = P.player_api_id
+        WHERE P.player_name = 'Ariel Borysiuk'
+     ) AS a,
+     (
+        SELECT PA.overall_rating
+        FROM Player_Attributes AS PA
+        JOIN Player AS P
+          ON PA.player_api_id = P.player_api_id
+        WHERE P.player_name = 'Paulin Puel'
+     ) AS b",select ((a.overall_rating - b.overall_rating) * 100.0) / b.overall_rating as rating_percentage_higher from (select pa.overall_rating from player_attributes as pa join player as p on pa.player_api_id = p.player_api_id where p.player_name = 'ariel borysiuk') as a cross join (select pa.overall_rating from player_attributes as pa join player as p on pa.player_api_id = p.player_api_id where p.player_name = 'paulin puel') as b,False,,False,2,10896,1741,69.8,
+bird-1094,2,"SELECT 
+    ( (a.`overall_rating` - b.`overall_rating`) * 100.0 / b.`overall_rating` ) AS rating_higher_percent
+FROM
+    (SELECT pa.`overall_rating`
+     FROM Player_Attributes AS pa
+     JOIN Player AS p ON pa.`player_api_id` = p.`player_api_id`
+     WHERE p.`player_name` = 'Ariel Borysiuk') AS a
+CROSS JOIN
+    (SELECT pa.`overall_rating`
+     FROM Player_Attributes AS pa
+     JOIN Player AS p ON pa.`player_api_id` = p.`player_api_id`
+     WHERE p.`player_name` = 'Paulin Puel') AS b","select ((a.""overall_rating"" - b.""overall_rating"") * 100.0 / b.""overall_rating"") as rating_higher_percent from (select pa.""overall_rating"" from player_attributes as pa join player as p on pa.""player_api_id"" = p.""player_api_id"" where p.""player_name"" = 'ariel borysiuk') as a cross join (select pa.""overall_rating"" from player_attributes as pa join player as p on pa.""player_api_id"" = p.""player_api_id"" where p.""player_name"" = 'paulin puel') as b",False,,False,2,10896,1423,4.2,2026-12-09 15:12:53
+bird-1094,3,"SELECT 
+    ( (A.`overall_rating` - B.`overall_rating`) * 100.0 / B.`overall_rating` ) AS rating_higher_percent
+FROM
+    (SELECT PA.`overall_rating`
+     FROM Player_Attributes AS PA
+     JOIN Player AS P
+       ON PA.`player_api_id` = P.`player_api_id`
+     WHERE P.`player_name` = 'Ariel Borysiuk') AS A
+CROSS JOIN
+    (SELECT PA.`overall_rating`
+     FROM Player_Attributes AS PA
+     JOIN Player AS P
+       ON PA.`player_api_id` = P.`player_api_id`
+     WHERE P.`player_name` = 'Paulin Puel') AS B","select ((a.""overall_rating"" - b.""overall_rating"") * 100.0 / b.""overall_rating"") as rating_higher_percent from (select pa.""overall_rating"" from player_attributes as pa join player as p on pa.""player_api_id"" = p.""player_api_id"" where p.""player_name"" = 'ariel borysiuk') as a cross join (select pa.""overall_rating"" from player_attributes as pa join player as p on pa.""player_api_id"" = p.""player_api_id"" where p.""player_name"" = 'paulin puel') as b",False,,False,2,10896,1418,4.4,2026-12-14 18:27:23
+bird-11,1,"SELECT
+    `CDSCode`
+FROM frpm
+WHERE COALESCE(`Enrollment (K-12)`, 0) + COALESCE(`Enrollment (Ages 5-17)`, 0) > 500","select ""cdscode"" from frpm where coalesce(""enrollment (k-12)"", 0) + coalesce(""enrollment (ages 5-17)"", 0) > 500",True,,False,2,6027,1281,29.2,
+bird-11,2,"SELECT `School Code`
+FROM (
+    SELECT 
+        `School Code`,
+        (`Enrollment (K-12)` + `Enrollment (Ages 5-17)`) AS total_enrollment
+    FROM frpm
+    WHERE `Enrollment (K-12)` IS NOT NULL
+      AND `Enrollment (Ages 5-17)` IS NOT NULL
+) AS t
+WHERE t.total_enrollment > 500","select ""school code"" from (select ""school code"", (""enrollment (k-12)"" + ""enrollment (ages 5-17)"") as total_enrollment from frpm where not ""enrollment (ages 5-17)"" is null and not ""enrollment (k-12)"" is null) as t where t.total_enrollment > 500",False,,False,2,6060,1363,10.3,2026-12-09 15:13:58
+bird-11,3,"SELECT `School Code`
+FROM frpm
+WHERE (`Enrollment (K-12)` + `Enrollment (Ages 5-17)`) > 500","select ""school code"" from frpm where (""enrollment (k-12)"" + ""enrollment (ages 5-17)"") > 500",False,,False,2,6137,1318,7.5,2026-12-14 18:27:32
+bird-1189,1,"SELECT COUNT(DISTINCT `ID`) AS patient_count
+FROM Examination
+WHERE `Thrombosis` = 2
+  AND `ANA` = 'S'
+  AND `aCL IgM` IS NOT NULL
+  AND `aCL IgM` > (
+        SELECT AVG(CAST(`aCL IgM` AS REAL)) * 1.2
+        FROM Examination
+        WHERE `aCL IgM` IS NOT NULL
+      )","select count(distinct ""id"") as patient_count from examination where ""ana"" = 's' and ""thrombosis"" = 2 and ""acl igm"" > (select avg(cast(""acl igm"" as real)) * 1.2 from examination where not ""acl igm"" is null) and not ""acl igm"" is null",False,,False,2,4801,1353,7.7,
+bird-1189,2,"SELECT COUNT(DISTINCT ID)
+  FROM Examination
+ WHERE Thrombosis = 2
+   AND `ANA Pattern` = 'S'
+   AND `aCL IgM` > (
+         SELECT AVG(CAST(`aCL IgM` AS REAL)) * 1.2
+           FROM Examination
+          WHERE `aCL IgM` IS NOT NULL
+       )","select count(distinct id) from examination where ""ana pattern"" = 's' and ""acl igm"" > (select avg(cast(""acl igm"" as real)) * 1.2 from examination where not ""acl igm"" is null) and thrombosis = 2",True,,False,2,4836,1679,8.3,2026-12-09 15:20:35
+bird-1189,3,"SELECT COUNT(*) AS patient_count
+FROM Examination AS e
+WHERE e.`Thrombosis` = 2
+  AND e.`ANA Pattern` = 'S'
+  AND e.`aCL IgM` IS NOT NULL
+  AND CAST(e.`aCL IgM` AS REAL) > (
+        SELECT AVG(CAST(`aCL IgM` AS REAL)) * 1.2
+        FROM Examination
+        WHERE `aCL IgM` IS NOT NULL
+      )","select count(*) as patient_count from examination as e where cast(e.""acl igm"" as real) > (select avg(cast(""acl igm"" as real)) * 1.2 from examination where not ""acl igm"" is null) and not e.""acl igm"" is null and e.""ana pattern"" = 's' and e.""thrombosis"" = 2",True,,False,2,4794,1387,6.8,2026-12-14 18:28:14
+bird-1323,1,"SELECT e.event_name
+FROM event AS e
+JOIN (
+    SELECT a.link_to_event AS event_id
+    FROM attendance AS a
+    GROUP BY a.link_to_event
+    HAVING COUNT(*) > 20
+) AS att ON e.event_id = att.event_id
+WHERE e.type <> 'Fundraising'          -- not a fundraiser
+  AND e.event_name IS NOT NULL;       -- keep only real names",select e.event_name from event as e join (select a.link_to_event as event_id from attendance as a group by a.link_to_event having count(*) > 20) as att on e.event_id = att.event_id where e.type <> 'fundraising' /* not a fundraiser and e.event_name is not null; -- keep only real names */,True,,False,2,5447,1517,4.0,
+bird-1323,2,"SELECT e.event_name
+FROM event AS e
+JOIN attendance AS a
+      ON e.event_id = a.link_to_event
+WHERE e.type <> 'Fundraiser'          -- not a fundraiser
+GROUP BY e.event_id, e.event_name
+HAVING COUNT(a.link_to_member) > 20;  -- attendance > 20","select e.event_name from event as e join attendance as a on e.event_id = a.link_to_event where e.type <> 'fundraiser' /* not a fundraiser group by e.event_id, e.event_name having count(a.link_to_member) > 20; -- attendance > 20 */",True,,False,2,5447,1841,5.9,2026-12-09 15:29:43
+bird-1323,3,"SELECT e.event_name
+FROM event AS e
+JOIN attendance AS a
+  ON e.event_id = a.link_to_event
+WHERE e.type <> 'Fundraiser'            -- not a fundraiser
+GROUP BY e.event_id, e.event_name
+HAVING COUNT(a.link_to_member) > 20","select e.event_name from event as e join attendance as a on e.event_id = a.link_to_event where e.type <> 'fundraiser' /* not a fundraiser group by e.event_id, e.event_name having count(a.link_to_member) > 20 */",True,,False,2,5447,1423,5.2,2026-12-14 18:29:15
+bird-1435,1,"SELECT event_name
+FROM event
+WHERE type   = 'Game'
+  AND status = 'Closed'
+  AND event_date BETWEEN '2019-03-15' AND '2020-03-20'",select event_name from event where event_date between '2019-03-15' and '2020-03-20' and status = 'closed' and type = 'game',True,,False,2,5459,925,6.5,
+bird-1435,2,"SELECT event_name
+FROM event
+WHERE type   = 'Game'
+  AND status = 'Closed'
+  AND event_date BETWEEN '2019-03-15' AND '2020-03-20'",select event_name from event where event_date between '2019-03-15' and '2020-03-20' and status = 'closed' and type = 'game',True,,False,2,5448,1520,4.3,2026-12-09 15:15:19
+bird-1435,3,"SELECT event_name
+FROM event
+WHERE type   = 'Game'
+  AND status = 'Closed'
+  AND event_date BETWEEN '2019-03-15' AND '2020-03-20'",select event_name from event where event_date between '2019-03-15' and '2020-03-20' and status = 'closed' and type = 'game',True,,False,2,5459,902,2.5,2026-12-14 18:27:38
+bird-1457,1,"SELECT DISTINCT
+       m.first_name,
+       m.last_name,
+       m.phone
+FROM   member AS m
+JOIN   expense AS e
+       ON m.member_id = e.link_to_member
+WHERE  e.cost IS NOT NULL
+  AND  e.cost > (SELECT AVG(cost)
+                 FROM expense
+                 WHERE cost IS NOT NULL)","select distinct m.first_name, m.last_name, m.phone from member as m join expense as e on m.member_id = e.link_to_member where not e.cost is null and e.cost > (select avg(cost) from expense where not cost is null)",True,,False,2,5484,1209,6.7,2026-12-04 16:52:28
+bird-1457,2,"SELECT DISTINCT
+       m.first_name,
+       m.last_name,
+       m.phone
+FROM   member   AS m
+JOIN   expense  AS e
+       ON m.member_id = e.link_to_member
+WHERE  e.cost > (SELECT AVG(cost)
+                 FROM   expense
+                 WHERE  cost IS NOT NULL)","select distinct m.first_name, m.last_name, m.phone from member as m join expense as e on m.member_id = e.link_to_member where e.cost > (select avg(cost) from expense where not cost is null)",True,,False,2,5465,1619,5.7,2026-12-09 15:38:47
+bird-1457,3,"SELECT DISTINCT m.`first_name`,
+                m.`last_name`,
+                m.`phone`
+FROM expense AS e
+JOIN member AS m
+  ON e.`link_to_member` = m.`member_id`
+WHERE e.`cost` IS NOT NULL
+  AND e.`cost` > (
+        SELECT AVG(CAST(cost AS REAL))
+        FROM expense
+        WHERE cost IS NOT NULL
+      )","select distinct m.""first_name"", m.""last_name"", m.""phone"" from expense as e join member as m on e.""link_to_member"" = m.""member_id"" where not e.""cost"" is null and e.""cost"" > (select avg(cast(cost as real)) from expense where not cost is null)",True,,False,2,5465,1448,3.7,2026-12-14 18:30:37
+bird-1464,1,"SELECT m.`first_name`,
+       m.`last_name`,
+       i.`amount`
+FROM member AS m
+JOIN income AS i
+  ON m.`member_id` = i.`link_to_member`
+WHERE i.`date_received` = '2019-09-09'","select m.""first_name"", m.""last_name"", i.""amount"" from member as m join income as i on m.""member_id"" = i.""link_to_member"" where i.""date_received"" = '2019-09-09'",True,,False,2,5469,1361,7.1,
+bird-1464,2,"SELECT 
+    m.`first_name` || ' ' || m.`last_name` AS full_name,
+    i.`amount`
+FROM income AS i
+JOIN member AS m
+  ON i.`link_to_member` = m.`member_id`
+WHERE i.`date_received` = '2019-09-09'","select m.""first_name"" || ' ' || m.""last_name"" as full_name, i.""amount"" from income as i join member as m on i.""link_to_member"" = m.""member_id"" where i.""date_received"" = '2019-09-09'",False,,False,2,5488,1284,6.6,2026-12-09 15:05:31
+bird-1464,3,"SELECT m.`first_name`,
+       m.`last_name`,
+       i.`amount`
+FROM income AS i
+JOIN member AS m
+  ON i.`link_to_member` = m.`member_id`
+WHERE i.`date_received` = '2019-09-09'","select m.""first_name"", m.""last_name"", i.""amount"" from income as i join member as m on i.""link_to_member"" = m.""member_id"" where i.""date_received"" = '2019-09-09'",True,,False,2,5469,1061,7.3,2026-12-14 18:26:37
+bird-159,1,"SELECT 
+    t.trans_id,
+    t.account_id,
+    t.date,
+    t.amount
+FROM trans AS t
+JOIN disp AS d
+      ON t.account_id = d.account_id
+WHERE d.client_id = 3356
+  AND t.operation = 'VYBER'
+  AND t.operation IS NOT NULL","select t.trans_id, t.account_id, t.date, t.amount from trans as t join disp as d on t.account_id = d.account_id where not t.operation is null and d.client_id = 3356 and t.operation = 'vyber'",False,,False,3,6686,1882,16.0,
+bird-159,2,"SELECT t.`trans_id`,
+       t.`date`,
+       t.`amount`
+FROM disp AS d
+JOIN trans AS t
+  ON d.`account_id` = t.`account_id`
+WHERE d.`client_id` = 3356
+  AND t.`operation` = 'VYBER'","select t.""trans_id"", t.""date"", t.""amount"" from disp as d join trans as t on d.""account_id"" = t.""account_id"" where d.""client_id"" = 3356 and t.""operation"" = 'vyber'",False,,False,2,5215,1888,12.3,2026-12-09 15:08:21
+bird-159,3,"SELECT t.`trans_id`,
+       t.`date`,
+       t.`amount`,
+       t.`balance`
+FROM trans AS t
+INNER JOIN (
+    SELECT DISTINCT d.`account_id`
+    FROM disp AS d
+    WHERE d.`client_id` = 3356
+) AS a
+    ON t.`account_id` = a.`account_id`
+WHERE t.`operation` = 'VYBER'","select t.""trans_id"", t.""date"", t.""amount"", t.""balance"" from trans as t inner join (select distinct d.""account_id"" from disp as d where d.""client_id"" = 3356) as a on t.""account_id"" = a.""account_id"" where t.""operation"" = 'vyber'",False,,False,2,5215,1513,10.9,2026-12-14 18:26:58
+bird-189,1,"SELECT DISTINCT a.account_id
+FROM client      AS c
+JOIN disp        AS d ON c.client_id   = d.client_id
+JOIN account     AS a ON d.account_id  = a.account_id
+JOIN district    AS di ON c.district_id = di.district_id
+WHERE c.gender = 'F'
+  AND di.A11 = (SELECT MIN(A11) FROM district)               -- lowest‑salary district
+  AND c.birth_date = (                                      -- oldest female client(s)
+        SELECT MIN(c2.birth_date)
+        FROM client   AS c2
+        JOIN district AS di2 ON c2.district_id = di2.district_id
+        WHERE c2.gender = 'F'
+          AND di2.A11 = (SELECT MIN(A11) FROM district)
+      )",select distinct a.account_id from client as c join disp as d on c.client_id = d.client_id join account as a on d.account_id = a.account_id join district as di on c.district_id = di.district_id where c.gender = 'f' and di.a11 = (select min(a11) from district) /* lowest‑salary district and c.birth_date = ( -- oldest female client(s) select min(c2.birth_date) from client as c2 join district as di2 on c2.district_id = di2.district_id where c2.gender = 'f' and di2.a11 = (select min(a11) from district) ) */,False,,False,2,5213,2002,5.3,
+bird-189,2,"SELECT a.account_id
+FROM account AS a
+JOIN disp    AS d ON a.account_id = d.account_id
+JOIN client  AS c ON d.client_id = c.client_id
+WHERE c.gender = 'F'
+  AND c.district_id = (
+        SELECT district_id
+        FROM district
+        ORDER BY A11 ASC
+        LIMIT 1
+      )
+  AND c.birth_date = (
+        SELECT MIN(birth_date)
+        FROM client
+        WHERE gender = 'F'
+          AND district_id = (
+                SELECT district_id
+                FROM district
+                ORDER BY A11 ASC
+                LIMIT 1
+              )
+      )",select a.account_id from account as a join disp as d on a.account_id = d.account_id join client as c on d.client_id = c.client_id where c.birth_date = (select min(birth_date) from client where gender = 'f' and district_id = (select district_id from district order by a11 asc limit 1)) and c.district_id = (select district_id from district order by a11 asc limit 1) and c.gender = 'f',False,,False,2,5188,1735,4.7,2026-12-09 15:10:05
+bird-189,3,"SELECT DISTINCT a.account_id
+FROM account AS a
+JOIN disp    AS d ON a.account_id = d.account_id
+JOIN client  AS c ON d.client_id = c.client_id
+WHERE c.gender = 'F'
+  AND c.district_id = (
+        SELECT district_id
+        FROM district
+        ORDER BY A11 ASC
+        LIMIT 1
+      )
+  AND c.birth_date = (
+        SELECT MIN(c2.birth_date)
+        FROM client AS c2
+        WHERE c2.gender = 'F'
+          AND c2.district_id = (
+                SELECT district_id
+                FROM district
+                ORDER BY A11 ASC
+                LIMIT 1
+              )
+      )",select distinct a.account_id from account as a join disp as d on a.account_id = d.account_id join client as c on d.client_id = c.client_id where c.birth_date = (select min(c2.birth_date) from client as c2 where c2.gender = 'f' and c2.district_id = (select district_id from district order by a11 asc limit 1)) and c.district_id = (select district_id from district order by a11 asc limit 1) and c.gender = 'f',False,,False,2,5298,1868,4.8,2026-12-14 18:27:08
+bird-218,1,"SELECT 
+    ( (t_total.total_carcinogenic - t_f.with_fluorine) * 100.0
+      / t_total.total_carcinogenic ) AS percent_without_fluorine
+FROM (
+        SELECT COUNT(DISTINCT m.molecule_id) AS total_carcinogenic
+        FROM molecule AS m
+        WHERE m.label = '+'
+     ) AS t_total
+CROSS JOIN (
+        SELECT COUNT(DISTINCT m.molecule_id) AS with_fluorine
+        FROM molecule AS m
+        JOIN atom AS a
+          ON m.molecule_id = a.molecule_id
+        WHERE m.label = '+'
+          AND a.element = 'f'
+     ) AS t_f",select ((t_total.total_carcinogenic - t_f.with_fluorine) * 100.0 / t_total.total_carcinogenic) as percent_without_fluorine from (select count(distinct m.molecule_id) as total_carcinogenic from molecule as m where m.label = '+') as t_total cross join (select count(distinct m.molecule_id) as with_fluorine from molecule as m join atom as a on m.molecule_id = a.molecule_id where a.element = 'f' and m.label = '+') as t_f,False,,False,1,2071,809,2.2,
+bird-218,2,"SELECT 
+    ( (t_total.total_carcinogenic - t_f.with_fluorine) * 100.0
+      / t_total.total_carcinogenic ) AS percent_without_fluorine
+FROM (
+        SELECT COUNT(DISTINCT m.molecule_id) AS total_carcinogenic
+        FROM molecule AS m
+        WHERE m.label = '+'
+     ) AS t_total
+CROSS JOIN (
+        SELECT COUNT(DISTINCT m.molecule_id) AS with_fluorine
+        FROM molecule AS m
+        JOIN atom AS a
+          ON m.molecule_id = a.molecule_id
+        WHERE m.label = '+'
+          AND a.element = 'f'
+     ) AS t_f",select ((t_total.total_carcinogenic - t_f.with_fluorine) * 100.0 / t_total.total_carcinogenic) as percent_without_fluorine from (select count(distinct m.molecule_id) as total_carcinogenic from molecule as m where m.label = '+') as t_total cross join (select count(distinct m.molecule_id) as with_fluorine from molecule as m join atom as a on m.molecule_id = a.molecule_id where a.element = 'f' and m.label = '+') as t_f,False,,False,1,2071,827,2.5,2026-12-09 15:16:23
+bird-218,3,"/* Sub‑question 1: total carcinogenic molecules */
+WITH total AS (
+    SELECT COUNT(DISTINCT molecule_id) AS cnt
+    FROM molecule
+    WHERE label = '+'
+),
+
+/* Sub‑question 2: carcinogenic molecules that contain fluorine */
+with_f AS (
+    SELECT COUNT(DISTINCT m.molecule_id) AS cnt
+    FROM molecule m
+    JOIN atom a
+        ON m.molecule_id = a.molecule_id
+    WHERE m.label = '+'
+      AND a.element = 'f'
+)
+
+/* Sub‑question 3: percentage without fluorine */
+SELECT
+    ( (t.cnt - f.cnt) * 100.0 ) / t.cnt AS percentage_not_fluorine
+FROM total t
+CROSS JOIN with_f f","/* sub‑question 1: total carcinogenic molecules */ with total as (select count(distinct molecule_id) as cnt from molecule where label = '+'), with_f /* sub‑question 3: percentage without fluorine */ /* sub‑question 2: carcinogenic molecules that contain fluorine */ as (select count(distinct m.molecule_id) as cnt from molecule as m join atom as a on m.molecule_id = a.molecule_id where a.element = 'f' and m.label = '+') select ((t.cnt - f.cnt) * 100.0) / t.cnt as percentage_not_fluorine from total as t cross join with_f as f",False,,False,1,2071,929,2.6,2026-12-14 18:27:45
+bird-226,1,"SELECT ROUND(
+         (SUM(CASE WHEN bond_type = '=' THEN 1 ELSE 0 END) * 100.0) 
+         / COUNT(bond_id),
+         5
+       ) AS double_bond_percentage
+FROM bond
+WHERE molecule_id = 'TR008'","select round((sum(case when bond_type = '=' then 1 else 0 end) * 100.0) / count(bond_id), 5) as double_bond_percentage from bond where molecule_id = 'tr008'",True,,False,1,2074,499,4.3,
+bird-226,2,"SELECT ROUND(
+         100.0 * SUM(CASE WHEN bond_type = '=' THEN 1 ELSE 0 END) 
+               / COUNT(*),
+         5
+       ) AS double_bond_percentage
+FROM bond
+WHERE molecule_id = 'TR008'","select round(100.0 * sum(case when bond_type = '=' then 1 else 0 end) / count(*), 5) as double_bond_percentage from bond where molecule_id = 'tr008'",True,,False,1,2074,458,1.2,2026-12-09 15:13:13
+bird-226,3,"SELECT ROUND(
+         (SUM(CASE WHEN bond_type = '=' THEN 1 ELSE 0 END) * 100.0) 
+         / COUNT(*)
+       , 5) AS double_bond_percentage
+FROM bond
+WHERE molecule_id = 'TR008'","select round((sum(case when bond_type = '=' then 1 else 0 end) * 100.0) / count(*), 5) as double_bond_percentage from bond where molecule_id = 'tr008'",True,,False,1,2074,513,1.5,2026-12-14 18:27:24
+bird-230,1,"SELECT DISTINCT `element`
+FROM atom
+WHERE `molecule_id` = 'TR060'","select distinct ""element"" from atom where ""molecule_id"" = 'tr060'",False,,False,1,2029,439,4.5,
+bird-230,2,"SELECT DISTINCT a.`element`
+FROM atom AS a
+WHERE a.`molecule_id` = 'TR060'","select distinct a.""element"" from atom as a where a.""molecule_id"" = 'tr060'",False,,False,1,2029,317,1.1,2026-12-09 15:00:16
+bird-230,3,"SELECT DISTINCT `element`
+FROM atom
+WHERE `molecule_id` = 'TR060'","select distinct ""element"" from atom where ""molecule_id"" = 'tr060'",False,,False,1,2029,389,1.0,2026-12-14 18:25:54
+bird-231,1,"SELECT m.`label` AS `carcinogenic_status`
+FROM molecule AS m
+WHERE m.`molecule_id` = 'TR010'","select m.""label"" as ""carcinogenic_status"" from molecule as m where m.""molecule_id"" = 'tr010'",True,,False,1,2054,629,1.6,
+bird-231,2,"SELECT m.`label`
+FROM molecule AS m
+WHERE m.`molecule_id` = 'TR010'","select m.""label"" from molecule as m where m.""molecule_id"" = 'tr010'",True,,False,1,2054,598,1.5,2026-12-09 15:17:46
+bird-231,3,"SELECT m.`label`
+FROM molecule AS m
+WHERE m.`molecule_id` = 'TR010'","select m.""label"" from molecule as m where m.""molecule_id"" = 'tr010'",True,,False,1,2054,539,3.2,2026-12-14 18:27:57
+bird-240,1,"SELECT DISTINCT a.`element`
+FROM atom AS a
+WHERE a.`molecule_id` = 'TR004'","select distinct a.""element"" from atom as a where a.""molecule_id"" = 'tr004'",True,,False,1,2028,427,4.4,
+bird-240,2,"SELECT DISTINCT a.`element`
+FROM atom AS a
+WHERE a.`molecule_id` = 'TR004'","select distinct a.""element"" from atom as a where a.""molecule_id"" = 'tr004'",True,,False,1,2028,333,4.0,2026-12-09 14:58:31
+bird-240,3,"SELECT DISTINCT a.`element`
+FROM atom AS a
+WHERE a.`molecule_id` = 'TR004'","select distinct a.""element"" from atom as a where a.""molecule_id"" = 'tr004'",True,,False,1,2028,338,4.3,2026-12-14 18:25:39
+bird-244,1,"SELECT m.`label`
+FROM   molecule AS m
+WHERE  m.`molecule_id` = (
+        SELECT bd.`molecule_id`
+        FROM   (
+                SELECT b.`molecule_id`,
+                       COUNT(*) AS double_cnt
+                FROM   bond AS b
+                WHERE  b.`bond_type` = '='
+                GROUP BY b.`molecule_id`
+               ) AS bd
+        ORDER BY bd.`double_cnt` DESC
+        LIMIT 1
+       )","select m.""label"" from molecule as m where m.""molecule_id"" = (select bd.""molecule_id"" from (select b.""molecule_id"", count(*) as double_cnt from bond as b where b.""bond_type"" = '=' group by b.""molecule_id"") as bd order by bd.""double_cnt"" desc limit 1)",True,,False,1,2036,712,1.9,
+bird-244,2,"SELECT
+    m.`label`
+FROM molecule AS m
+JOIN (
+    SELECT
+        b.`molecule_id`
+    FROM bond AS b
+    WHERE b.`bond_type` = '='
+    GROUP BY b.`molecule_id`
+    ORDER BY COUNT(*) DESC
+    LIMIT 1
+) AS top_mol
+ON m.`molecule_id` = top_mol.`molecule_id`","select m.""label"" from molecule as m join (select b.""molecule_id"" from bond as b where b.""bond_type"" = '=' group by b.""molecule_id"" order by count(*) desc limit 1) as top_mol on m.""molecule_id"" = top_mol.""molecule_id""",True,,False,1,2036,669,2.0,2026-12-09 15:24:47
+bird-244,3,"SELECT 
+    m.`label`
+FROM molecule AS m
+JOIN (
+    SELECT 
+        b.`molecule_id`,
+        COUNT(*) AS double_cnt
+    FROM bond AS b
+    WHERE b.`bond_type` = '='
+    GROUP BY b.`molecule_id`
+) AS bc
+    ON m.`molecule_id` = bc.`molecule_id`
+WHERE bc.`double_cnt` = (
+    SELECT 
+        MAX(bc2.`double_cnt`)
+    FROM (
+        SELECT 
+            b2.`molecule_id`,
+            COUNT(*) AS double_cnt
+        FROM bond AS b2
+        WHERE b2.`bond_type` = '='
+        GROUP BY b2.`molecule_id`
+    ) AS bc2
+)","select m.""label"" from molecule as m join (select b.""molecule_id"", count(*) as double_cnt from bond as b where b.""bond_type"" = '=' group by b.""molecule_id"") as bc on m.""molecule_id"" = bc.""molecule_id"" where bc.""double_cnt"" = (select max(bc2.""double_cnt"") from (select b2.""molecule_id"", count(*) as double_cnt from bond as b2 where b2.""bond_type"" = '=' group by b2.""molecule_id"") as bc2)",True,,False,1,2036,738,2.0,2026-12-14 18:28:42
+bird-282,1,"SELECT 
+    CAST(SUM(CASE WHEN a.element = 'h' THEN 1 ELSE 0 END) AS REAL) / COUNT(*) AS ratio,
+    m.label
+FROM atom AS a
+JOIN molecule AS m
+      ON a.molecule_id = m.molecule_id
+WHERE a.molecule_id = 'TR006'
+GROUP BY m.label","select cast(sum(case when a.element = 'h' then 1 else 0 end) as real) / count(*) as ratio, m.label from atom as a join molecule as m on a.molecule_id = m.molecule_id where a.molecule_id = 'tr006' group by m.label",True,,False,1,2079,559,4.8,2026-12-04 16:44:45
+bird-282,2,"SELECT 
+       CAST(SUM(CASE WHEN a.element = 'h' THEN 1 ELSE 0 END) AS REAL) / COUNT(*) AS ratio,
+       m.label
+FROM   atom     AS a
+JOIN   molecule AS m ON a.molecule_id = m.molecule_id
+WHERE  a.molecule_id = 'TR006'
+GROUP BY m.label","select cast(sum(case when a.element = 'h' then 1 else 0 end) as real) / count(*) as ratio, m.label from atom as a join molecule as m on a.molecule_id = m.molecule_id where a.molecule_id = 'tr006' group by m.label",True,,False,1,2079,560,1.8,2026-12-09 15:26:32
+bird-282,3,"SELECT 
+    CAST(SUM(CASE WHEN a.element = 'h' THEN 1 ELSE 0 END) AS REAL) / COUNT(*) AS ratio,
+    m.label
+FROM atom   AS a
+JOIN molecule AS m ON a.molecule_id = m.molecule_id
+WHERE a.molecule_id = 'TR006'
+GROUP BY m.label","select cast(sum(case when a.element = 'h' then 1 else 0 end) as real) / count(*) as ratio, m.label from atom as a join molecule as m on a.molecule_id = m.molecule_id where a.molecule_id = 'tr006' group by m.label",True,,False,1,2079,564,1.3,2026-12-14 18:28:56
+bird-349,1,"SELECT
+    c.name,
+    c.artist,
+    c.isPromo
+FROM cards AS c
+JOIN rulings AS r
+    ON c.uuid = r.uuid
+GROUP BY c.uuid, c.name, c.artist, c.isPromo
+HAVING COUNT(r.uuid) = (
+    SELECT MAX(cnt)
+    FROM (
+        SELECT COUNT(*) AS cnt
+        FROM rulings
+        GROUP BY uuid
+    ) AS inner_sub
+)","select c.name, c.artist, c.ispromo from cards as c join rulings as r on c.uuid = r.uuid group by c.uuid, c.name, c.artist, c.ispromo having count(r.uuid) = (select max(cnt) from (select count(*) as cnt from rulings group by uuid) as inner_sub)",False,,False,2,6303,1330,24.2,
+bird-349,2,"SELECT c.`name`,
+       c.`artist`,
+       c.`isPromo`
+FROM cards AS c
+JOIN (
+    SELECT uuid,
+           COUNT(*) AS cnt
+    FROM rulings
+    GROUP BY uuid
+) AS rc
+      ON c.`uuid` = rc.`uuid`
+WHERE rc.`cnt` = (
+    SELECT MAX(ruling_cnt)
+    FROM (
+        SELECT c2.`uuid`,
+               COUNT(r2.`uuid`) AS ruling_cnt
+        FROM cards AS c2
+        LEFT JOIN rulings AS r2
+               ON c2.`uuid` = r2.`uuid`
+        GROUP BY c2.`uuid`
+    ) AS inner_sub
+)","select c.""name"", c.""artist"", c.""ispromo"" from cards as c join (select uuid, count(*) as cnt from rulings group by uuid) as rc on c.""uuid"" = rc.""uuid"" where rc.""cnt"" = (select max(ruling_cnt) from (select c2.""uuid"", count(r2.""uuid"") as ruling_cnt from cards as c2 left join rulings as r2 on c2.""uuid"" = r2.""uuid"" group by c2.""uuid"") as inner_sub)",False,,False,2,6303,1516,6.6,2026-12-09 15:37:05
+bird-349,3,"SELECT c.name,
+       c.artist,
+       c.isPromo
+FROM   cards   AS c
+JOIN (
+        SELECT r.uuid, COUNT(*) AS cnt
+        FROM   rulings AS r
+        GROUP BY r.uuid
+     ) AS rc
+       ON c.uuid = rc.uuid
+WHERE  rc.cnt = (
+          SELECT MAX(r2.cnt)
+          FROM (
+                 SELECT r3.uuid, COUNT(*) AS cnt
+                 FROM   rulings AS r3
+                 GROUP BY r3.uuid
+               ) AS r2
+       )","select c.name, c.artist, c.ispromo from cards as c join (select r.uuid, count(*) as cnt from rulings as r group by r.uuid) as rc on c.uuid = rc.uuid where rc.cnt = (select max(r2.cnt) from (select r3.uuid, count(*) as cnt from rulings as r3 group by r3.uuid) as r2)",False,,False,2,6703,1663,5.6,2026-12-14 18:30:25
+bird-356,1,"SELECT COUNT(*) AS infinite_power_card_count
+FROM cards
+WHERE power = '*'",select count(*) as infinite_power_card_count from cards where power = '*',True,,False,2,6262,734,17.3,
+bird-356,2,"SELECT COUNT(*) AS infinite_power_card_count
+FROM cards
+WHERE power = '*'",select count(*) as infinite_power_card_count from cards where power = '*',True,,False,2,6674,629,2.0,2026-12-09 14:57:05
+bird-356,3,"SELECT COUNT(*) AS infinite_power_card_count
+FROM cards
+WHERE power = '*'",select count(*) as infinite_power_card_count from cards where power = '*',True,,False,2,6262,814,2.3,2026-12-14 18:24:53
+bird-422,1,"SELECT fd.`language`
+FROM foreign_data AS fd
+WHERE fd.`multiverseid` = 149934
+  AND fd.`language` IS NOT NULL","select fd.""language"" from foreign_data as fd where not fd.""language"" is null and fd.""multiverseid"" = 149934",True,,False,2,6657,968,13.6,
+bird-422,2,"SELECT `language`
+FROM foreign_data
+WHERE `multiverseid` = 149934","select ""language"" from foreign_data where ""multiverseid"" = 149934",True,,False,2,6657,1047,13.6,2026-12-09 14:55:00
+bird-422,3,"SELECT `language`
+FROM foreign_data
+WHERE `multiverseid` = 149934
+  AND `language` IS NOT NULL
+LIMIT 1","select ""language"" from foreign_data where ""multiverseid"" = 149934 and not ""language"" is null limit 1",True,,False,2,6664,944,13.4,2026-12-14 18:24:31
+bird-462,1,"SELECT st.`translation`
+FROM `cards` AS c
+JOIN `set_translations` AS st
+  ON c.`setCode` = st.`setCode`
+WHERE c.`name` = 'Ancestor''s Chosen'
+  AND st.`language` = 'Italian'","select st.""translation"" from ""cards"" as c join ""set_translations"" as st on c.""setcode"" = st.""setcode"" where c.""name"" = 'ancestor''s chosen' and st.""language"" = 'italian'",True,,False,2,6375,1468,19.1,
+bird-462,2,"SELECT st.`translation`
+FROM cards AS c
+JOIN set_translations AS st
+      ON c.`setCode` = st.`setCode`
+WHERE c.`name` = 'Ancestor''s Chosen'
+  AND st.`language` = 'Italian'","select st.""translation"" from cards as c join set_translations as st on c.""setcode"" = st.""setcode"" where c.""name"" = 'ancestor''s chosen' and st.""language"" = 'italian'",True,,False,2,6361,1882,7.8,2026-12-09 15:18:31
+bird-462,3,"SELECT st.`translation` AS italian_set_name
+FROM   set_translations AS st
+JOIN   cards           AS c
+       ON st.`setCode` = c.`setCode`
+WHERE  c.`name` = 'Ancestor''s Chosen'
+  AND  st.`language` = 'Italian'
+LIMIT 1","select st.""translation"" as italian_set_name from set_translations as st join cards as c on st.""setcode"" = c.""setcode"" where c.""name"" = 'ancestor''s chosen' and st.""language"" = 'italian' limit 1",False,,False,2,6375,1449,3.6,2026-12-14 18:28:01
+bird-465,1,"SELECT 
+    CASE 
+        WHEN EXISTS (
+            SELECT 1
+            FROM foreign_data
+            WHERE `uuid` IN (
+                SELECT `uuid`
+                FROM cards
+                WHERE `name` = 'Ancestor''s Chosen'
+            )
+              AND `language` = 'Korean'
+        ) THEN 'Yes'
+        ELSE 'No'
+    END AS korean_version_exists","select case when exists(select 1 from foreign_data where ""language"" = 'korean' and ""uuid"" in (select ""uuid"" from cards where ""name"" = 'ancestor''s chosen')) then 'yes' else 'no' end as korean_version_exists",False,,False,2,6332,1412,19.6,
+bird-465,2,"SELECT 
+    CASE 
+        WHEN EXISTS (
+            SELECT 1
+            FROM foreign_data AS fd
+            JOIN cards AS c
+              ON fd.uuid = c.uuid
+            WHERE c.name = 'Ancestor''s Chosen'
+              AND fd.language = 'Korean'
+        ) THEN 'Korean'
+        ELSE 'None'
+    END AS korean_version_exists",select case when exists(select 1 from foreign_data as fd join cards as c on fd.uuid = c.uuid where c.name = 'ancestor''s chosen' and fd.language = 'korean') then 'korean' else 'none' end as korean_version_exists,False,,False,3,7457,2362,10.1,2026-12-09 15:17:25
+bird-465,3,"-- Does a Korean version of “Ancestor's Chosen” exist?
+SELECT COUNT(*) AS korean_version_exists
+FROM cards AS c
+JOIN foreign_data AS fd ON fd.uuid = c.uuid
+WHERE c.name = 'Ancestor''s Chosen'
+  AND fd.language = 'Korean'",-- does a korean version of “ancestor's chosen” exist? select count(*) as korean_version_exists from cards as c join foreign_data as fd on fd.uuid = c.uuid where c.name = 'ancestor''s chosen' and fd.language = 'korean',False,,False,5,9716,3354,9.0,2026-12-14 18:27:54
+bird-518,1,"SELECT
+    l.`format`,
+    c.`name`
+FROM legalities AS l
+JOIN cards AS c
+    ON l.`uuid` = c.`uuid`
+WHERE l.`status` = 'Banned'
+  AND l.`format` IN (
+      SELECT `format`
+      FROM (
+          SELECT
+              `format`,
+              COUNT(*) AS banned_cnt
+          FROM legalities
+          WHERE `status` = 'Banned'
+          GROUP BY `format`
+      ) AS cnt_per_format
+      WHERE banned_cnt = (
+          SELECT MAX(banned_cnt)
+          FROM (
+              SELECT
+                  `format`,
+                  COUNT(*) AS banned_cnt
+              FROM legalities
+              WHERE `status` = 'Banned'
+              GROUP BY `format`
+          ) AS inner_cnt
+      )
+  )","select l.""format"", c.""name"" from legalities as l join cards as c on l.""uuid"" = c.""uuid"" where l.""format"" in (select ""format"" from (select ""format"", count(*) as banned_cnt from legalities where ""status"" = 'banned' group by ""format"") as cnt_per_format where banned_cnt = (select max(banned_cnt) from (select ""format"", count(*) as banned_cnt from legalities where ""status"" = 'banned' group by ""format"") as inner_cnt)) and l.""status"" = 'banned'",True,,False,2,6735,1649,29.8,2026-12-04 16:45:33
+bird-518,2,"SELECT 
+    l.`format`,
+    c.`name`
+FROM legalities AS l
+JOIN cards AS c
+      ON l.`uuid` = c.`uuid`
+WHERE l.`status` = 'Banned'
+  AND l.`format` IN (
+        SELECT 
+            `format`
+        FROM (
+            SELECT 
+                `format`,
+                COUNT(*) AS banned_cnt
+            FROM legalities
+            WHERE `status` = 'Banned'
+            GROUP BY `format`
+        ) AS cnt_per_format
+        WHERE banned_cnt = (
+            SELECT 
+                MAX(banned_cnt)
+            FROM (
+                SELECT 
+                    `format`,
+                    COUNT(*) AS banned_cnt
+                FROM legalities
+                WHERE `status` = 'Banned'
+                GROUP BY `format`
+            ) AS inner_cnt
+        )
+    )","select l.""format"", c.""name"" from legalities as l join cards as c on l.""uuid"" = c.""uuid"" where l.""format"" in (select ""format"" from (select ""format"", count(*) as banned_cnt from legalities where ""status"" = 'banned' group by ""format"") as cnt_per_format where banned_cnt = (select max(banned_cnt) from (select ""format"", count(*) as banned_cnt from legalities where ""status"" = 'banned' group by ""format"") as inner_cnt)) and l.""status"" = 'banned'",True,,False,2,6735,1636,6.8,2026-12-09 15:27:17
+bird-518,3,"SELECT L.format, C.name
+FROM legalities AS L
+JOIN cards      AS C ON L.uuid = C.uuid
+WHERE L.status = 'Banned'
+  AND L.format IN (
+        SELECT format
+        FROM (
+            SELECT format, COUNT(*) AS banned_cnt
+            FROM legalities
+            WHERE status = 'Banned'
+            GROUP BY format
+        ) AS cnt
+        WHERE banned_cnt = (
+            SELECT MAX(banned_cnt)
+            FROM (
+                SELECT format, COUNT(*) AS banned_cnt
+                FROM legalities
+                WHERE status = 'Banned'
+                GROUP BY format
+            ) AS inner_cnt
+        )
+    )","select l.format, c.name from legalities as l join cards as c on l.uuid = c.uuid where l.format in (select format from (select format, count(*) as banned_cnt from legalities where status = 'banned' group by format) as cnt where banned_cnt = (select max(banned_cnt) from (select format, count(*) as banned_cnt from legalities where status = 'banned' group by format) as inner_cnt)) and l.status = 'banned'",True,,False,2,6339,1657,5.4,2026-12-14 18:29:01
+bird-528,1,"SELECT c.`name`   AS card_name,
+       l.`format` AS legal_format
+FROM   cards      AS c
+JOIN   sets       AS s ON c.`setCode` = s.`code`
+JOIN   legalities AS l ON c.`uuid`    = l.`uuid`
+WHERE  s.`name` = 'Hour of Devastation'
+  AND  l.`status` = 'Legal'","select c.""name"" as card_name, l.""format"" as legal_format from cards as c join sets as s on c.""setcode"" = s.""code"" join legalities as l on c.""uuid"" = l.""uuid"" where l.""status"" = 'legal' and s.""name"" = 'hour of devastation'",True,,False,2,6428,1576,5.3,
+bird-528,2,"SELECT DISTINCT c.`name`      AS card_name,
+                l.`format`    AS legal_format
+FROM `cards`      AS c
+JOIN `sets`       AS s ON c.`setCode` = s.`code`
+JOIN `legalities` AS l ON c.`uuid`   = l.`uuid`
+WHERE s.`name` = 'Hour of Devastation'
+  AND l.`status` = 'Legal'","select distinct c.""name"" as card_name, l.""format"" as legal_format from ""cards"" as c join ""sets"" as s on c.""setcode"" = s.""code"" join ""legalities"" as l on c.""uuid"" = l.""uuid"" where l.""status"" = 'legal' and s.""name"" = 'hour of devastation'",True,,False,2,6371,1339,6.2,2026-12-09 15:24:29
+bird-528,3,"SELECT c.`name`      AS card_name,
+       l.`format`    AS legal_format
+FROM cards      AS c
+JOIN sets       AS s ON c.`setCode` = s.`code`
+JOIN legalities AS l ON c.`uuid`   = l.`uuid`
+WHERE s.`name` = 'Hour of Devastation'
+  AND l.`status` = 'Legal'","select c.""name"" as card_name, l.""format"" as legal_format from cards as c join sets as s on c.""setcode"" = s.""code"" join legalities as l on c.""uuid"" = l.""uuid"" where l.""status"" = 'legal' and s.""name"" = 'hour of devastation'",True,,False,2,6401,1374,4.1,2026-12-14 18:28:40
+bird-572,1,"SELECT ViewCount
+FROM posts
+WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer'",select viewcount from posts where title = 'integration of weka and/or rapidminer into informatica powercenter/developer',True,,False,2,5265,793,15.1,
+bird-572,2,"SELECT ViewCount
+FROM posts
+WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer'",select viewcount from posts where title = 'integration of weka and/or rapidminer into informatica powercenter/developer',True,,False,2,5374,976,17.6,2026-12-09 14:55:41
+bird-572,3,"SELECT ViewCount
+FROM posts
+WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer'",select viewcount from posts where title = 'integration of weka and/or rapidminer into informatica powercenter/developer',True,,False,2,5276,792,15.5,2026-12-14 18:24:46
+bird-576,1,"SELECT `DisplayName`
+FROM users
+WHERE `Id` = (
+    SELECT `UserId`
+    FROM comments
+    WHERE `Text` = 'thank you user93!'
+)","select ""displayname"" from users where ""id"" = (select ""userid"" from comments where ""text"" = 'thank you user93!')",True,,False,2,5233,1505,24.1,
+bird-576,2,"SELECT u.`DisplayName`
+FROM comments AS c
+JOIN users AS u
+  ON c.`UserId` = u.`Id`
+WHERE c.`Text` = 'thank you user93!'","select u.""displayname"" from comments as c join users as u on c.""userid"" = u.""id"" where c.""text"" = 'thank you user93!'",True,,False,2,5548,1237,4.7,2026-12-09 15:03:25
+bird-576,3,"SELECT u.`DisplayName`
+FROM users AS u
+WHERE u.`Id` = (
+    SELECT c.`UserId`
+    FROM comments AS c
+    WHERE c.`Text` = 'thank you user93!'
+)","select u.""displayname"" from users as u where u.""id"" = (select c.""userid"" from comments as c where c.""text"" = 'thank you user93!')",True,,False,2,5548,1368,5.1,2026-12-14 18:26:20
+bird-592,1,"SELECT COUNT(*) AS `user_count`
+FROM (
+    SELECT `UserId`
+    FROM badges
+    GROUP BY `UserId`
+    HAVING COUNT(*) > 5
+) AS sub","select count(*) as ""user_count"" from (select ""userid"" from badges group by ""userid"" having count(*) > 5) as sub",True,,False,2,5556,981,20.6,
+bird-592,2,"SELECT COUNT(*) AS users_with_gt5_badges
+FROM (
+    SELECT UserId
+    FROM badges
+    GROUP BY UserId
+    HAVING COUNT(*) > 5
+) AS u",select count(*) as users_with_gt5_badges from (select userid from badges group by userid having count(*) > 5) as u,True,,False,3,7102,1438,4.1,2026-12-09 15:19:52
+bird-592,3,"SELECT
+    COUNT(*) AS users_with_more_than_5_badges
+FROM (
+    SELECT
+        UserId
+    FROM badges
+    GROUP BY UserId
+    HAVING COUNT(*) > 5
+) AS t",select count(*) as users_with_more_than_5_badges from (select userid from badges group by userid having count(*) > 5) as t,True,,False,3,7101,1565,4.8,2026-12-14 18:28:07
+bird-634,1,"SELECT u.DisplayName
+FROM   users AS u
+JOIN   posts AS p
+       ON u.Id = p.OwnerUserId
+WHERE  u.DisplayName IN ('Harvey Motulsky','Noah Snyder')
+GROUP BY u.DisplayName
+ORDER BY SUM(p.ViewCount) DESC
+LIMIT 1","select u.displayname from users as u join posts as p on u.id = p.owneruserid where u.displayname in ('harvey motulsky', 'noah snyder') group by u.displayname order by sum(p.viewcount) desc limit 1",True,,False,2,5319,1504,23.7,
+bird-634,2,"SELECT sub.DisplayName
+FROM   (
+        SELECT u.DisplayName,
+               SUM(p.ViewCount) AS total_views
+        FROM   users  AS u
+        JOIN   posts  AS p
+               ON u.Id = p.OwnerUserId
+        WHERE  u.DisplayName IN ('Harvey Motulsky','Noah Snyder')
+        GROUP BY u.DisplayName
+       ) AS sub
+ORDER BY sub.total_views DESC
+LIMIT 1","select sub.displayname from (select u.displayname, sum(p.viewcount) as total_views from users as u join posts as p on u.id = p.owneruserid where u.displayname in ('harvey motulsky', 'noah snyder') group by u.displayname) as sub order by sub.total_views desc limit 1",True,,False,2,5272,1388,5.4,2026-12-09 15:02:02
+bird-634,3,"SELECT u.DisplayName
+FROM   users  AS u
+JOIN   posts  AS p
+       ON p.OwnerUserId = u.Id
+WHERE  u.DisplayName IN ('Harvey Motulsky','Noah Snyder')
+GROUP BY u.DisplayName
+ORDER BY SUM(p.ViewCount) DESC
+LIMIT 1","select u.displayname from users as u join posts as p on p.owneruserid = u.id where u.displayname in ('harvey motulsky', 'noah snyder') group by u.displayname order by sum(p.viewcount) desc limit 1",True,,False,2,5272,1444,3.7,2026-12-14 18:26:06
+bird-728,1,"SELECT 
+    eye_colour,
+    hero_cnt,
+    RANK() OVER (ORDER BY hero_cnt DESC) AS rank
+FROM (
+    SELECT 
+        c.`colour` AS eye_colour,
+        COUNT(s.`id`) AS hero_cnt
+    FROM superhero AS s
+    JOIN publisher  AS p ON s.`publisher_id` = p.`id`
+    JOIN colour     AS c ON s.`eye_colour_id` = c.`id`
+    WHERE p.`publisher_name` = 'Marvel Comics'
+    GROUP BY c.`colour`
+) AS sub
+ORDER BY hero_cnt DESC","select eye_colour, hero_cnt, rank() over (order by hero_cnt desc) as rank from (select c.""colour"" as eye_colour, count(s.""id"") as hero_cnt from superhero as s join publisher as p on s.""publisher_id"" = p.""id"" join colour as c on s.""eye_colour_id"" = c.""id"" where p.""publisher_name"" = 'marvel comics' group by c.""colour"") as sub order by hero_cnt desc",True,,False,2,4378,1228,6.7,
+bird-728,2,"SELECT c.colour,
+       COUNT(s.id) AS eye_color_cnt,
+       ROW_NUMBER() OVER (ORDER BY COUNT(s.id) DESC) AS rank
+FROM   superhero AS s
+JOIN   publisher  AS p ON s.publisher_id = p.id
+JOIN   colour     AS c ON s.eye_colour_id = c.id
+WHERE  p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY eye_color_cnt DESC","select c.colour, count(s.id) as eye_color_cnt, row_number() over (order by count(s.id) desc) as rank from superhero as s join publisher as p on s.publisher_id = p.id join colour as c on s.eye_colour_id = c.id where p.publisher_name = 'marvel comics' group by c.colour order by eye_color_cnt desc",False,,False,2,4434,1392,7.5,2026-12-09 15:01:00
+bird-728,3,"SELECT 
+    eye_colour,
+    hero_cnt,
+    ROW_NUMBER() OVER (ORDER BY hero_cnt DESC) AS rank
+FROM (
+    SELECT 
+        c.colour AS eye_colour,
+        COUNT(s.id) AS hero_cnt
+    FROM superhero AS s
+    JOIN colour    AS c ON s.eye_colour_id = c.id
+    JOIN publisher AS p ON s.publisher_id   = p.id
+    WHERE p.publisher_name = 'Marvel Comics'
+    GROUP BY c.colour
+) AS sub
+ORDER BY hero_cnt DESC","select eye_colour, hero_cnt, row_number() over (order by hero_cnt desc) as rank from (select c.colour as eye_colour, count(s.id) as hero_cnt from superhero as s join colour as c on s.eye_colour_id = c.id join publisher as p on s.publisher_id = p.id where p.publisher_name = 'marvel comics' group by c.colour) as sub order by hero_cnt desc",False,,False,2,4378,1512,6.7,2026-12-14 18:26:00
+bird-732,1,"SELECT DISTINCT p.publisher_name
+FROM superhero AS s
+JOIN publisher AS p
+  ON s.publisher_id = p.id
+WHERE s.id IN (
+        SELECT ha.hero_id
+        FROM hero_attribute AS ha
+        JOIN attribute AS a
+          ON ha.attribute_id = a.id
+        WHERE a.attribute_name = 'Speed'
+          AND ha.attribute_value = (
+                SELECT MIN(ha2.attribute_value)
+                FROM hero_attribute AS ha2
+                JOIN attribute AS a2
+                  ON ha2.attribute_id = a2.id
+                WHERE a2.attribute_name = 'Speed'
+              )
+      )",select distinct p.publisher_name from superhero as s join publisher as p on s.publisher_id = p.id where s.id in (select ha.hero_id from hero_attribute as ha join attribute as a on ha.attribute_id = a.id where a.attribute_name = 'speed' and ha.attribute_value = (select min(ha2.attribute_value) from hero_attribute as ha2 join attribute as a2 on ha2.attribute_id = a2.id where a2.attribute_name = 'speed')),True,,False,2,4361,1814,5.7,
+bird-732,2,"SELECT DISTINCT p.publisher_name
+FROM superhero AS s
+JOIN hero_attribute AS ha
+  ON s.id = ha.hero_id
+JOIN attribute AS a
+  ON ha.attribute_id = a.id
+JOIN publisher AS p
+  ON s.publisher_id = p.id
+WHERE a.attribute_name = 'Speed'
+  AND ha.attribute_value = (
+        SELECT MIN(ha2.attribute_value)
+        FROM hero_attribute AS ha2
+        JOIN attribute AS a2
+          ON ha2.attribute_id = a2.id
+        WHERE a2.attribute_name = 'Speed'
+      )",select distinct p.publisher_name from superhero as s join hero_attribute as ha on s.id = ha.hero_id join attribute as a on ha.attribute_id = a.id join publisher as p on s.publisher_id = p.id where a.attribute_name = 'speed' and ha.attribute_value = (select min(ha2.attribute_value) from hero_attribute as ha2 join attribute as a2 on ha2.attribute_id = a2.id where a2.attribute_name = 'speed'),True,,False,2,4371,1362,4.2,2026-12-09 15:09:03
+bird-732,3,"SELECT p.publisher_name
+FROM superhero AS s
+JOIN publisher AS p
+  ON s.publisher_id = p.id
+WHERE s.id IN (
+        SELECT ha.hero_id
+        FROM hero_attribute AS ha
+        JOIN attribute AS a
+          ON ha.attribute_id = a.id
+        WHERE a.attribute_name = 'Speed'
+          AND ha.attribute_value = (
+                SELECT MIN(ha2.attribute_value)
+                FROM hero_attribute AS ha2
+                JOIN attribute AS a2
+                  ON ha2.attribute_id = a2.id
+                WHERE a2.attribute_name = 'Speed'
+              )
+      )",select p.publisher_name from superhero as s join publisher as p on s.publisher_id = p.id where s.id in (select ha.hero_id from hero_attribute as ha join attribute as a on ha.attribute_id = a.id where a.attribute_name = 'speed' and ha.attribute_value = (select min(ha2.attribute_value) from hero_attribute as ha2 join attribute as a2 on ha2.attribute_id = a2.id where a2.attribute_name = 'speed')),True,,False,2,4361,1304,3.2,2026-12-14 18:27:02
+bird-738,1,"SELECT s.`superhero_name`
+FROM superhero AS s
+JOIN hero_attribute AS ha
+      ON s.`id` = ha.`hero_id`
+JOIN attribute AS a
+      ON ha.`attribute_id` = a.`id`
+WHERE a.`attribute_name` = 'Durability'
+  AND ha.`attribute_value` < 50","select s.""superhero_name"" from superhero as s join hero_attribute as ha on s.""id"" = ha.""hero_id"" join attribute as a on ha.""attribute_id"" = a.""id"" where a.""attribute_name"" = 'durability' and ha.""attribute_value"" < 50",True,,False,2,4409,1285,3.3,2026-12-04 16:44:24
+bird-738,2,"SELECT s.`superhero_name`
+FROM hero_attribute ha
+JOIN superhero s
+  ON ha.`hero_id` = s.`id`
+WHERE ha.`attribute_id` = (
+        SELECT `id`
+        FROM attribute
+        WHERE `attribute_name` = 'Durability'
+      )
+  AND ha.`attribute_value` < 50","select s.""superhero_name"" from hero_attribute as ha join superhero as s on ha.""hero_id"" = s.""id"" where ha.""attribute_id"" = (select ""id"" from attribute where ""attribute_name"" = 'durability') and ha.""attribute_value"" < 50",True,,False,2,4409,927,2.9,2026-12-09 15:26:10
+bird-738,3,"SELECT s.`superhero_name`
+FROM superhero AS s
+JOIN hero_attribute AS ha
+      ON s.`id` = ha.`hero_id`
+JOIN attribute AS a
+      ON ha.`attribute_id` = a.`id`
+WHERE a.`attribute_name` = 'Durability'
+  AND ha.`attribute_value` < 50","select s.""superhero_name"" from superhero as s join hero_attribute as ha on s.""id"" = ha.""hero_id"" join attribute as a on ha.""attribute_id"" = a.""id"" where a.""attribute_name"" = 'durability' and ha.""attribute_value"" < 50",True,,False,2,4409,1066,8.6,2026-12-14 18:28:54
+bird-740,1,"SELECT COUNT(*) AS female_strength_100
+FROM superhero AS s
+JOIN gender      AS g ON s.`gender_id`      = g.`id`
+JOIN hero_attribute ha ON s.`id`          = ha.`hero_id`
+JOIN attribute   AS a ON ha.`attribute_id` = a.`id`
+WHERE g.`gender` = 'Female'
+  AND a.`attribute_name` = 'Strength'
+  AND ha.`attribute_value` = 100","select count(*) as female_strength_100 from superhero as s join gender as g on s.""gender_id"" = g.""id"" join hero_attribute as ha on s.""id"" = ha.""hero_id"" join attribute as a on ha.""attribute_id"" = a.""id"" where a.""attribute_name"" = 'strength' and g.""gender"" = 'female' and ha.""attribute_value"" = 100",True,,False,2,4436,1137,3.7,
+bird-740,2,"SELECT COUNT(DISTINCT sh.`id`) AS female_strength_100_cnt
+FROM superhero AS sh
+JOIN gender      AS g  ON sh.`gender_id`      = g.`id`
+JOIN hero_attribute AS ha ON ha.`hero_id`    = sh.`id`
+JOIN attribute   AS a  ON ha.`attribute_id`   = a.`id`
+WHERE g.`gender` = 'Female'
+  AND a.`attribute_name` = 'Strength'
+  AND ha.`attribute_value` = 100","select count(distinct sh.""id"") as female_strength_100_cnt from superhero as sh join gender as g on sh.""gender_id"" = g.""id"" join hero_attribute as ha on ha.""hero_id"" = sh.""id"" join attribute as a on ha.""attribute_id"" = a.""id"" where a.""attribute_name"" = 'strength' and g.""gender"" = 'female' and ha.""attribute_value"" = 100",True,,False,2,4370,1194,4.0,2026-12-09 15:10:47
+bird-740,3,"SELECT COUNT(DISTINCT sh.`id`) AS female_strength_100
+FROM superhero AS sh
+JOIN gender      AS g  ON sh.`gender_id`      = g.`id`
+JOIN hero_attribute AS ha ON sh.`id`          = ha.`hero_id`
+JOIN attribute   AS a  ON ha.`attribute_id`   = a.`id`
+WHERE g.`gender` = 'Female'
+  AND a.`attribute_name` = 'Strength'
+  AND ha.`attribute_value` = 100","select count(distinct sh.""id"") as female_strength_100 from superhero as sh join gender as g on sh.""gender_id"" = g.""id"" join hero_attribute as ha on sh.""id"" = ha.""hero_id"" join attribute as a on ha.""attribute_id"" = a.""id"" where a.""attribute_name"" = 'strength' and g.""gender"" = 'female' and ha.""attribute_value"" = 100",True,,False,2,4370,1142,2.6,2026-12-14 18:27:11
+bird-769,1,"SELECT s.`superhero_name`
+FROM superhero AS s
+JOIN hero_attribute AS ha   ON s.`id` = ha.`hero_id`
+JOIN attribute      AS a    ON ha.`attribute_id` = a.`id`
+JOIN publisher      AS p    ON s.`publisher_id` = p.`id`
+WHERE a.`attribute_name` = 'Durability'
+  AND p.`publisher_name` = 'Dark Horse Comics'
+ORDER BY ha.`attribute_value` DESC
+LIMIT 1","select s.""superhero_name"" from superhero as s join hero_attribute as ha on s.""id"" = ha.""hero_id"" join attribute as a on ha.""attribute_id"" = a.""id"" join publisher as p on s.""publisher_id"" = p.""id"" where a.""attribute_name"" = 'durability' and p.""publisher_name"" = 'dark horse comics' order by ha.""attribute_value"" desc limit 1",True,,False,2,4409,1504,7.0,
+bird-769,2,"SELECT s.`superhero_name`
+FROM hero_attribute AS ha
+JOIN superhero AS s      ON ha.`hero_id` = s.`id`
+JOIN attribute  AS a      ON ha.`attribute_id` = a.`id`
+JOIN publisher  AS p      ON s.`publisher_id` = p.`id`
+WHERE a.`attribute_name` = 'Durability'
+  AND p.`publisher_name` = 'Dark Horse Comics'
+  AND ha.`attribute_value` = (
+        SELECT MAX(ha2.`attribute_value`)
+        FROM hero_attribute AS ha2
+        JOIN superhero AS s2 ON ha2.`hero_id` = s2.`id`
+        JOIN attribute  AS a2 ON ha2.`attribute_id` = a2.`id`
+        JOIN publisher  AS p2 ON s2.`publisher_id` = p2.`id`
+        WHERE a2.`attribute_name` = 'Durability'
+          AND p2.`publisher_name` = 'Dark Horse Comics'
+      )","select s.""superhero_name"" from hero_attribute as ha join superhero as s on ha.""hero_id"" = s.""id"" join attribute as a on ha.""attribute_id"" = a.""id"" join publisher as p on s.""publisher_id"" = p.""id"" where a.""attribute_name"" = 'durability' and ha.""attribute_value"" = (select max(ha2.""attribute_value"") from hero_attribute as ha2 join superhero as s2 on ha2.""hero_id"" = s2.""id"" join attribute as a2 on ha2.""attribute_id"" = a2.""id"" join publisher as p2 on s2.""publisher_id"" = p2.""id"" where a2.""attribute_name"" = 'durability' and p2.""publisher_name"" = 'dark horse comics') and p.""publisher_name"" = 'dark horse comics'",True,,False,2,4390,1483,3.9,2026-12-09 15:07:38
+bird-769,3,"SELECT s.`superhero_name`
+FROM hero_attribute AS ha
+JOIN superhero AS s
+  ON ha.`hero_id` = s.`id`
+WHERE s.`publisher_id` = (
+        SELECT `id`
+        FROM publisher
+        WHERE `publisher_name` = 'Dark Horse Comics'
+      )
+  AND ha.`attribute_id` = (
+        SELECT `id`
+        FROM attribute
+        WHERE `attribute_name` = 'Durability'
+      )
+  AND ha.`attribute_value` = (
+        SELECT MAX(ha2.`attribute_value`)
+        FROM hero_attribute AS ha2
+        JOIN superhero AS s2
+          ON ha2.`hero_id` = s2.`id`
+        WHERE s2.`publisher_id` = (
+                SELECT `id`
+                FROM publisher
+                WHERE `publisher_name` = 'Dark Horse Comics'
+              )
+          AND ha2.`attribute_id` = (
+                SELECT `id`
+                FROM attribute
+                WHERE `attribute_name` = 'Durability'
+              )
+      )","select s.""superhero_name"" from hero_attribute as ha join superhero as s on ha.""hero_id"" = s.""id"" where ha.""attribute_id"" = (select ""id"" from attribute where ""attribute_name"" = 'durability') and ha.""attribute_value"" = (select max(ha2.""attribute_value"") from hero_attribute as ha2 join superhero as s2 on ha2.""hero_id"" = s2.""id"" where s2.""publisher_id"" = (select ""id"" from publisher where ""publisher_name"" = 'dark horse comics') and ha2.""attribute_id"" = (select ""id"" from attribute where ""attribute_name"" = 'durability')) and s.""publisher_id"" = (select ""id"" from publisher where ""publisher_name"" = 'dark horse comics')",True,,False,2,4390,1524,4.3,2026-12-14 18:26:47
+bird-790,1,"SELECT 
+    (SELECT weight_kg FROM superhero WHERE full_name = 'Emil Blonsky') -
+    (SELECT weight_kg FROM superhero WHERE full_name = 'Charles Chandler') AS weight_difference",select (select weight_kg from superhero where full_name = 'emil blonsky') - (select weight_kg from superhero where full_name = 'charles chandler') as weight_difference,True,,False,2,4483,1593,7.4,2026-12-04 16:40:54
+bird-790,2,"SELECT 
+    (SELECT weight_kg FROM superhero WHERE full_name = 'Emil Blonsky') -
+    (SELECT weight_kg FROM superhero WHERE full_name = 'Charles Chandler') AS weight_difference",select (select weight_kg from superhero where full_name = 'emil blonsky') - (select weight_kg from superhero where full_name = 'charles chandler') as weight_difference,True,,False,2,4483,1076,3.2,2026-12-09 15:21:16
+bird-790,3,"SELECT 
+    (SELECT weight_kg FROM superhero WHERE full_name = 'Emil Blonsky') -
+    (SELECT weight_kg FROM superhero WHERE full_name = 'Charles Chandler') AS weight_difference",select (select weight_kg from superhero where full_name = 'emil blonsky') - (select weight_kg from superhero where full_name = 'charles chandler') as weight_difference,True,,False,2,4449,1270,4.1,2026-12-14 18:28:18
+bird-800,1,"SELECT 
+    CAST(
+        (SELECT COUNT(*) 
+         FROM superhero AS s
+         JOIN colour AS c ON s.eye_colour_id = c.id
+         WHERE c.colour = 'Blue')
+        AS REAL
+    ) / 
+    (SELECT COUNT(*) FROM superhero) * 100.0 AS blue_eye_percentage",select cast((select count(*) from superhero as s join colour as c on s.eye_colour_id = c.id where c.colour = 'blue') as real) / (select count(*) from superhero) * 100.0 as blue_eye_percentage,True,,False,2,4408,1335,3.7,
+bird-800,2,"SELECT 
+    (CAST(blue_cnt AS REAL) / total_cnt) * 100.0 AS blue_eye_percentage
+FROM (
+    SELECT COUNT(*) AS total_cnt
+    FROM superhero
+) AS tot
+JOIN (
+    SELECT COUNT(*) AS blue_cnt
+    FROM superhero AS s
+    JOIN colour AS c
+          ON s.eye_colour_id = c.id
+    WHERE c.colour = 'Blue'
+) AS blu ON 1=1",select (cast(blue_cnt as real) / total_cnt) * 100.0 as blue_eye_percentage from (select count(*) as total_cnt from superhero) as tot join (select count(*) as blue_cnt from superhero as s join colour as c on s.eye_colour_id = c.id where c.colour = 'blue') as blu on 1 = 1,True,,False,2,4408,1487,4.0,2026-12-09 15:12:11
+bird-800,3,"SELECT (b.blue_cnt * 100.0) / t.total_cnt AS blue_eye_percentage
+FROM (
+        SELECT COUNT(*) AS total_cnt
+        FROM superhero
+     ) AS t
+CROSS JOIN (
+        SELECT COUNT(*) AS blue_cnt
+        FROM superhero AS s
+        JOIN colour AS c
+          ON s.eye_colour_id = c.id
+        WHERE c.colour = 'Blue'
+     ) AS b",select (b.blue_cnt * 100.0) / t.total_cnt as blue_eye_percentage from (select count(*) as total_cnt from superhero) as t cross join (select count(*) as blue_cnt from superhero as s join colour as c on s.eye_colour_id = c.id where c.colour = 'blue') as b,True,,False,2,4408,1284,3.2,2026-12-14 18:27:18
+bird-825,1,"SELECT DISTINCT g.gender
+FROM superhero AS s
+JOIN hero_power AS hp
+  ON s.id = hp.hero_id
+JOIN superpower AS sp
+  ON hp.power_id = sp.id
+JOIN gender AS g
+  ON s.gender_id = g.id
+WHERE sp.power_name = 'Phoenix Force'",select distinct g.gender from superhero as s join hero_power as hp on s.id = hp.hero_id join superpower as sp on hp.power_id = sp.id join gender as g on s.gender_id = g.id where sp.power_name = 'phoenix force',True,,False,2,4391,989,3.3,
+bird-825,2,"SELECT g.gender
+FROM superhero AS s
+JOIN gender AS g
+  ON s.gender_id = g.id
+WHERE s.id IN (
+    SELECT hp.hero_id
+    FROM hero_power AS hp
+    JOIN superpower AS sp
+      ON hp.power_id = sp.id
+    WHERE sp.power_name = 'Phoenix Force'
+)",select g.gender from superhero as s join gender as g on s.gender_id = g.id where s.id in (select hp.hero_id from hero_power as hp join superpower as sp on hp.power_id = sp.id where sp.power_name = 'phoenix force'),True,,False,2,4391,887,2.7,2026-12-09 15:06:13
+bird-825,3,"SELECT g.gender
+FROM superhero AS sh
+JOIN gender AS g
+  ON sh.gender_id = g.id
+WHERE sh.id IN (
+    SELECT hp.hero_id
+    FROM hero_power AS hp
+    JOIN superpower AS sp
+      ON hp.power_id = sp.id
+    WHERE sp.power_name = 'Phoenix Force'
+)",select g.gender from superhero as sh join gender as g on sh.gender_id = g.id where sh.id in (select hp.hero_id from hero_power as hp join superpower as sp on hp.power_id = sp.id where sp.power_name = 'phoenix force'),True,,False,2,4344,1187,2.7,2026-12-14 18:26:40
+bird-829,1,"SELECT
+    (SELECT COUNT(*)
+     FROM superhero AS s
+     JOIN publisher   AS p ON s.publisher_id = p.id
+     WHERE p.publisher_name = 'DC Comics')
+    -
+    (SELECT COUNT(*)
+     FROM superhero AS s
+     JOIN publisher   AS p ON s.publisher_id = p.id
+     WHERE p.publisher_name = 'Marvel Comics')
+    AS difference",select (select count(*) from superhero as s join publisher as p on s.publisher_id = p.id where p.publisher_name = 'dc comics') - (select count(*) from superhero as s join publisher as p on s.publisher_id = p.id where p.publisher_name = 'marvel comics') as difference,True,,False,2,4418,1467,6.7,
+bird-829,2,"SELECT
+    (SELECT COUNT(*)
+     FROM superhero AS s
+     JOIN publisher   AS p ON s.publisher_id = p.id
+     WHERE p.publisher_name = 'DC Comics')
+    -
+    (SELECT COUNT(*)
+     FROM superhero AS s
+     JOIN publisher   AS p ON s.publisher_id = p.id
+     WHERE p.publisher_name = 'Marvel Comics')
+    AS difference",select (select count(*) from superhero as s join publisher as p on s.publisher_id = p.id where p.publisher_name = 'dc comics') - (select count(*) from superhero as s join publisher as p on s.publisher_id = p.id where p.publisher_name = 'marvel comics') as difference,True,,False,2,4418,1284,3.4,2026-12-09 15:14:37
+bird-829,3,"SELECT
+  (SELECT COUNT(*)
+   FROM superhero AS s
+   INNER JOIN publisher AS p ON s.publisher_id = p.id
+   WHERE p.publisher_name = 'DC Comics') -
+  (SELECT COUNT(*)
+   FROM superhero AS s
+   INNER JOIN publisher AS p ON s.publisher_id = p.id
+   WHERE p.publisher_name = 'Marvel Comics') AS difference",select (select count(*) from superhero as s inner join publisher as p on s.publisher_id = p.id where p.publisher_name = 'dc comics') - (select count(*) from superhero as s inner join publisher as p on s.publisher_id = p.id where p.publisher_name = 'marvel comics') as difference,True,,False,2,4418,1490,3.7,2026-12-14 18:27:36
+bird-906,1,"SELECT ra.name   AS first_race,
+       r.points  AS points_earned
+FROM results AS r
+JOIN races   AS ra ON r.raceId = ra.raceId
+WHERE r.driverId = (
+        SELECT driverId
+        FROM drivers
+        WHERE forename = 'Lewis' AND surname = 'Hamilton'
+      )
+  AND r.raceId = (
+        SELECT r2.raceId
+        FROM results AS r2
+        JOIN races   AS ra2 ON r2.raceId = ra2.raceId
+        WHERE r2.driverId = (
+                SELECT driverId
+                FROM drivers
+                WHERE forename = 'Lewis' AND surname = 'Hamilton'
+              )
+        ORDER BY ra2.year ASC, ra2.date ASC
+        LIMIT 1
+      )","select ra.name as first_race, r.points as points_earned from results as r join races as ra on r.raceid = ra.raceid where r.driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton') and r.raceid = (select r2.raceid from results as r2 join races as ra2 on r2.raceid = ra2.raceid where r2.driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton') order by ra2.year asc, ra2.date asc limit 1)",False,,False,2,6853,1755,10.3,
+bird-906,2,"SELECT r.name      AS first_race,
+       res.points  AS points_in_first_race
+FROM results AS res
+JOIN races   AS r
+  ON res.raceId = r.raceId
+WHERE res.driverId = (
+        SELECT driverId
+        FROM drivers
+        WHERE forename = 'Lewis' AND surname = 'Hamilton'
+      )
+ORDER BY r.year ASC, r.round ASC
+LIMIT 1","select r.name as first_race, res.points as points_in_first_race from results as res join races as r on res.raceid = r.raceid where res.driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton') order by r.year asc, r.round asc limit 1",False,,False,2,6639,1928,11.8,2026-12-09 15:02:45
+bird-906,3,"/* Sub‑question 3 – final answer */
+SELECT
+    r.name   AS race_name,
+    res.points
+FROM results AS res
+JOIN races   AS r   ON res.raceId   = r.raceId
+JOIN drivers AS d   ON res.driverId = d.driverId
+WHERE d.forename = 'Lewis'
+  AND d.surname  = 'Hamilton'
+  AND r.year = (
+        SELECT MIN(r2.year)
+        FROM results AS res2
+        JOIN races   AS r2 ON res2.raceId = r2.raceId
+        JOIN drivers AS d2 ON res2.driverId = d2.driverId
+        WHERE d2.forename = 'Lewis'
+          AND d2.surname  = 'Hamilton'
+      )
+ORDER BY r.date ASC          -- in case several races share the same year, pick the earliest date
+LIMIT 1","/* sub‑question 3 – final answer */ select r.name as race_name, res.points from results as res join races as r on res.raceid = r.raceid join drivers as d on res.driverid = d.driverid where d.forename = 'lewis' and d.surname = 'hamilton' and r.year = (select min(r2.year) from results as res2 join races as r2 on res2.raceid = r2.raceid join drivers as d2 on res2.driverid = d2.driverid where d2.forename = 'lewis' and d2.surname = 'hamilton') order by r.date asc /* in case several races share the same year, pick the earliest date limit 1 */",False,,False,2,6860,1613,9.4,2026-12-14 18:26:15
+bird-930,1,"SELECT rcs.name
+FROM results      AS rs
+JOIN drivers      AS d   ON rs.driverId   = d.driverId
+JOIN races        AS rcs ON rs.raceId     = rcs.raceId
+WHERE d.forename = 'Lewis'
+  AND d.surname  = 'Hamilton'
+ORDER BY rs.rank ASC          -- smallest rank = highest placement
+LIMIT 1",select rcs.name from results as rs join drivers as d on rs.driverid = d.driverid join races as rcs on rs.raceid = rcs.raceid where d.forename = 'lewis' and d.surname = 'hamilton' order by rs.rank asc /* smallest rank = highest placement limit 1 */,False,,False,2,6848,1241,8.7,2026-12-04 16:51:46
+bird-930,2,"SELECT r.name
+FROM results AS res
+JOIN races   AS r ON res.raceId = r.raceId
+WHERE res.driverId = (
+        SELECT driverId
+        FROM drivers
+        WHERE forename = 'Lewis' AND surname = 'Hamilton'
+        LIMIT 1
+      )
+  AND res.rank = (
+        SELECT MIN(rank)
+        FROM results
+        WHERE driverId = (
+            SELECT driverId
+            FROM drivers
+            WHERE forename = 'Lewis' AND surname = 'Hamilton'
+            LIMIT 1
+        )
+      )",select r.name from results as res join races as r on res.raceid = r.raceid where res.driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton' limit 1) and res.rank = (select min(rank) from results where driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton' limit 1)),False,,False,2,6857,1110,3.0,2026-12-09 15:38:05
+bird-930,3,"SELECT r.name
+FROM results AS res
+JOIN races AS r ON res.raceId = r.raceId
+WHERE res.driverId = (
+        SELECT driverId
+        FROM drivers
+        WHERE forename = 'Lewis' AND surname = 'Hamilton'
+      )
+  AND res.rank = (
+        SELECT MIN(rank)
+        FROM results
+        WHERE driverId = (
+            SELECT driverId
+            FROM drivers
+            WHERE forename = 'Lewis' AND surname = 'Hamilton'
+        )
+      )",select r.name from results as res join races as r on res.raceid = r.raceid where res.driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton') and res.rank = (select min(rank) from results where driverid = (select driverid from drivers where forename = 'lewis' and surname = 'hamilton')),False,,False,2,6848,1256,4.7,2026-12-14 18:30:34
+bird-944,1,"/*  How much faster (in %) the champion was compared to the driver who
+    finished last in the 2008 Australian Grand Prix.  */
+WITH target_race AS (
+    -- the Australian Grand Prix of 2008
+    SELECT raceId
+    FROM   races
+    WHERE  year = 2008
+      AND  name = 'Australian Grand Prix'          -- exact match in the dataset
+),
+
+champion AS (
+    /* Champion’s total race time (seconds).  
+       The winner’s time is stored as HH:MM:SS.mmm */
+    SELECT
+        ( CAST(substr(r.time, 1, instr(r.time, ':') - 1)               AS REAL) * 3600   -- hours
+        + CAST(substr(r.time,
+                      instr(r.time, ':') + 1,
+                      instr(substr(r.time, instr(r.time, ':') + 1), ':') - 1) AS REAL) * 60   -- minutes
+        + CAST(substr(r.time,
+                      instr(r.time, ':')
+                      + instr(substr(r.time, instr(r.time, ':') + 1), ':')
+                      + 1)                                            AS REAL) ) AS champ_sec
+    FROM results r
+    JOIN target_race tr ON r.raceId = tr.raceId
+    WHERE (r.position = 1 OR r.position = '1')      -- winner
+      AND r.time IS NOT NULL
+),
+
+last_gap AS (
+    /* Largest time gap (incremental time) between the winner and any other driver.
+       Non‑winners are stored as “+MM:SS.mmm” or “+HH:MM:SS.mmm”. */
+    SELECT MAX(
+        CASE
+            /* HH:MM:SS.mmm → convert to seconds */
+            WHEN (length(gap) - length(replace(gap, ':', ''))) = 2 THEN
+                 CAST(substr(gap, 1, instr(gap, ':') - 1)                     AS REAL) * 3600
+               + CAST(substr(gap,
+                             instr(gap, ':') + 1,
+                             instr(substr(gap, instr(gap, ':') + 1), ':') - 1) AS REAL) * 60
+               + CAST(substr(gap,
+                             instr(gap, ':')
+                             + instr(substr(gap, instr(gap, ':') + 1), ':')
+                             + 1)                                            AS REAL)
+            /* MM:SS.mmm → convert to seconds */
+            ELSE
+                 CAST(substr(gap, 1, instr(gap, ':') - 1) AS REAL) * 60
+               + CAST(substr(gap, instr(gap, ':') + 1)   AS REAL)
+        END
+    ) AS inc_sec
+    FROM (
+        SELECT substr(r.time, 2) AS gap          -- strip leading '+'
+        FROM results r
+        JOIN target_race tr ON r.raceId = tr.raceId
+        WHERE r.time IS NOT NULL
+          AND NOT (r.position = 1 OR r.position = '1')   -- exclude the winner
+    )
+)
+
+SELECT ROUND( (inc_sec / (champ_sec + inc_sec)) * 100.0 , 2) AS faster_percentage
+FROM champion
+CROSS JOIN last_gap","/* how much faster (in %) the champion was compared to the driver who finished last in the 2008 australian grand prix. */ with target_race as ( -- the australian grand prix of 2008 select raceid from races where year = 2008 and name = 'australian grand prix' -- exact match in the dataset ), champion as ( /* champion’s total race time (seconds). the winner’s time is stored as hh:mm:ss.mmm */ select ( cast(substr(r.time, 1, instr(r.time, ':') - 1) as real) * 3600 -- hours + cast(substr(r.time, instr(r.time, ':') + 1, instr(substr(r.time, instr(r.time, ':') + 1), ':') - 1) as real) * 60 -- minutes + cast(substr(r.time, instr(r.time, ':') + instr(substr(r.time, instr(r.time, ':') + 1), ':') + 1) as real) ) as champ_sec from results r join target_race tr on r.raceid = tr.raceid where (r.position = 1 or r.position = '1') -- winner and r.time is not null ), last_gap as ( /* largest time gap (incremental time) between the winner and any other driver. non‑winners are stored as “+mm:ss.mmm” or “+hh:mm:ss.mmm”. */ select max( case /* hh:mm:ss.mmm → convert to seconds */ when (length(gap) - length(replace(gap, ':', ''))) = 2 then cast(substr(gap, 1, instr(gap, ':') - 1) as real) * 3600 + cast(substr(gap, instr(gap, ':') + 1, instr(substr(gap, instr(gap, ':') + 1), ':') - 1) as real) * 60 + cast(substr(gap, instr(gap, ':') + instr(substr(gap, instr(gap, ':') + 1), ':') + 1) as real) /* mm:ss.mmm → convert to seconds */ else cast(substr(gap, 1, instr(gap, ':') - 1) as real) * 60 + cast(substr(gap, instr(gap, ':') + 1) as real) end ) as inc_sec from ( select substr(r.time, 2) as gap -- strip leading '+' from results r join target_race tr on r.raceid = tr.raceid where r.time is not null and not (r.position = 1 or r.position = '1') -- exclude the winner ) ) select round( (inc_sec / (champ_sec + inc_sec)) * 100.0 , 2) as faster_percentage from champion cross join last_gap",False,,False,5,15314,10908,66.5,
+bird-944,2,"/*  How much faster (in %) the champion was compared to the driver who finished last
+    in the 2008 Australian Grand Prix.  */
+WITH target_race AS (
+    -- The Australian GP is the first round of the 2008 season
+    SELECT raceId
+    FROM races
+    WHERE year = 2008
+      AND round = 1               -- safer than relying on the exact name spelling
+),
+
+champion AS (
+    SELECT r.milliseconds AS champ_ms
+    FROM results r
+    JOIN target_race tr ON r.raceId = tr.raceId
+    WHERE r.position = 1
+      AND r.milliseconds IS NOT NULL
+),
+
+last_finisher AS (
+    SELECT r.milliseconds AS last_ms
+    FROM results r
+    JOIN target_race tr ON r.raceId = tr.raceId
+    WHERE r.milliseconds IS NOT NULL
+    ORDER BY r.position DESC      -- highest position number = last classified finisher
+    LIMIT 1
+)
+
+SELECT ROUND( ( (last_ms - champ_ms) * 100.0 ) / last_ms , 2) 
+       AS champion_faster_percentage
+FROM champion
+CROSS JOIN last_finisher","/* how much faster (in %) the champion was compared to the driver who finished last in the 2008 australian grand prix. */ with target_race as ( -- the australian gp is the first round of the 2008 season select raceid from races where year = 2008 and round = 1 -- safer than relying on the exact name spelling ), champion as ( select r.milliseconds as champ_ms from results r join target_race tr on r.raceid = tr.raceid where r.position = 1 and r.milliseconds is not null ), last_finisher as ( select r.milliseconds as last_ms from results r join target_race tr on r.raceid = tr.raceid where r.milliseconds is not null order by r.position desc -- highest position number = last classified finisher limit 1 ) select round( ( (last_ms - champ_ms) * 100.0 ) / last_ms , 2) as champion_faster_percentage from champion cross join last_finisher",False,,False,5,14775,6505,17.6,2026-12-09 15:36:20
+bird-944,3,"-- script: sql
+/*  How much faster (in %) the champion was compared to the driver who finished last
+    in the 2008 Australian Grand Prix.
+    Percentage = (gap / (champion_time + gap)) * 100
+*/
+
+WITH race AS (
+    SELECT raceId
+    FROM races
+    WHERE year = 2008
+      AND name = 'Australian Grand Prix'
+),
+
+champion AS (
+    SELECT r.time AS champ_time
+    FROM results r
+    JOIN race ra ON r.raceId = ra.raceId
+    WHERE r.position = 1               -- winner
+      AND r.time IS NOT NULL
+),
+
+last_driver AS (
+    /*  The last‑placed driver’s “time” field stores the gap to the winner,
+        e.g. '+1:23.456'.  Remove the leading '+' to obtain the incremental gap. */
+    SELECT REPLACE(r.time, '+', '') AS gap_time
+    FROM results r
+    JOIN race ra ON r.raceId = ra.raceId
+    WHERE r.position IS NOT NULL
+      AND r.time IS NOT NULL
+    ORDER BY r.position DESC           -- highest position = last driver
+    LIMIT 1
+)
+
+SELECT
+    /* gap in seconds */
+    (julianday('2000-01-01 ' || ('00:' || last_driver.gap_time)) -
+     julianday('2000-01-01')) * 86400
+    /
+    /* total time of the last driver = champion time + gap */
+    ( (julianday('2000-01-01 ' || champion.champ_time) -
+       julianday('2000-01-01')) * 86400
+      +
+      (julianday('2000-01-01 ' || ('00:' || last_driver.gap_time)) -
+       julianday('2000-01-01')) * 86400
+    ) * 100.0 AS champion_faster_percentage
+FROM champion
+CROSS JOIN last_driver","-- script: sql /* how much faster (in %) the champion was compared to the driver who finished last in the 2008 australian grand prix. percentage = (gap / (champion_time + gap)) * 100 */ with race as ( select raceid from races where year = 2008 and name = 'australian grand prix' ), champion as ( select r.time as champ_time from results r join race ra on r.raceid = ra.raceid where r.position = 1 -- winner and r.time is not null ), last_driver as ( /* the last‑placed driver’s “time” field stores the gap to the winner, e.g. '+1:23.456'. remove the leading '+' to obtain the incremental gap. */ select replace(r.time, '+', '') as gap_time from results r join race ra on r.raceid = ra.raceid where r.position is not null and r.time is not null order by r.position desc -- highest position = last driver limit 1 ) select /* gap in seconds */ (julianday('2000-01-01 ' || ('00:' || last_driver.gap_time)) - julianday('2000-01-01')) * 86400 / /* total time of the last driver = champion time + gap */ ( (julianday('2000-01-01 ' || champion.champ_time) - julianday('2000-01-01')) * 86400 + (julianday('2000-01-01 ' || ('00:' || last_driver.gap_time)) - julianday('2000-01-01')) * 86400 ) * 100.0 as champion_faster_percentage from champion cross join last_driver",False,,False,5,14813,7985,24.9,2026-12-14 18:30:19
+bird-977,1,"SELECT COUNT(*) AS disqualified_finishers
+FROM results
+WHERE raceId > 50
+  AND raceId < 100
+  AND statusId = 2          -- disqualified
+  AND time IS NOT NULL;    -- finisher (time recorded)",select count(*) as disqualified_finishers from results where raceid < 100 and raceid > 50 and statusid = 2 /* disqualified and time is not null; -- finisher (time recorded) */,True,,False,2,6630,2100,30.7,
+bird-977,2,"SELECT COUNT(*) AS disqualified_finishers
+FROM results
+WHERE raceId > 50
+  AND raceId < 100
+  AND statusId = 2
+  AND time IS NOT NULL",select count(*) as disqualified_finishers from results where not time is null and raceid < 100 and raceid > 50 and statusid = 2,True,,False,2,6630,1838,7.0,2026-12-09 15:16:01
+bird-977,3,"SELECT COUNT(*) AS disqualified_finishers
+FROM results
+WHERE raceId > 50 AND raceId < 100
+  AND statusId = 2
+  AND time IS NOT NULL",select count(*) as disqualified_finishers from results where not time is null and raceid < 100 and raceid > 50 and statusid = 2,True,,False,2,6842,1495,4.0,2026-12-14 18:27:42
+bird-988,1,"SELECT forename,
+       surname,
+       avg_duration
+FROM (
+    SELECT d.forename,
+           d.surname,
+           SUM(CAST(p.duration AS REAL)) / COUNT(p.duration) AS avg_duration
+    FROM drivers AS d
+    JOIN pitStops AS p
+          ON d.driverId = p.driverId
+    WHERE d.nationality = 'German'
+      AND d.dob >= '1980-01-01'
+      AND d.dob <= '1985-12-31'
+      AND p.duration IS NOT NULL
+    GROUP BY d.driverId, d.forename, d.surname
+) AS sub
+ORDER BY avg_duration ASC
+LIMIT 3","select forename, surname, avg_duration from (select d.forename, d.surname, sum(cast(p.duration as real)) / count(p.duration) as avg_duration from drivers as d join pitstops as p on d.driverid = p.driverid where not p.duration is null and d.dob <= '1985-12-31' and d.dob >= '1980-01-01' and d.nationality = 'german' group by d.driverid, d.forename, d.surname) as sub order by avg_duration asc limit 3",False,,False,2,7156,1513,9.0,
+bird-988,2,"SELECT
+    d.forename,
+    d.surname,
+    AVG(CAST(p.duration AS REAL)) AS avg_duration
+FROM drivers AS d
+JOIN pitStops AS p
+      ON d.driverId = p.driverId
+WHERE d.nationality = 'German'
+  AND d.dob IS NOT NULL
+  AND substr(d.dob, 1, 4) BETWEEN '1980' AND '1985'
+GROUP BY d.driverId
+ORDER BY avg_duration ASC
+LIMIT 3","select d.forename, d.surname, avg(cast(p.duration as real)) as avg_duration from drivers as d join pitstops as p on d.driverid = p.driverid where not d.dob is null and substring(d.dob, 1, 4) between '1980' and '1985' and d.nationality = 'german' group by d.driverid order by avg_duration asc limit 3",False,,False,2,7156,1658,4.3,2026-12-09 15:11:29
+bird-988,3,"SELECT
+    d.forename,
+    d.surname,
+    AVG(CAST(p.duration AS REAL)) AS avg_duration
+FROM drivers AS d
+JOIN pitStops AS p
+      ON d.driverId = p.driverId
+WHERE d.nationality = 'German'
+  AND d.dob IS NOT NULL
+  AND substr(d.dob, 1, 4) BETWEEN '1980' AND '1985'
+GROUP BY d.driverId
+ORDER BY avg_duration ASC
+LIMIT 3","select d.forename, d.surname, avg(cast(p.duration as real)) as avg_duration from drivers as d join pitstops as p on d.driverid = p.driverid where not d.dob is null and substring(d.dob, 1, 4) between '1980' and '1985' and d.nationality = 'german' group by d.driverid order by avg_duration asc limit 3",False,,False,2,7156,1487,4.3,2026-12-14 18:27:15
+spider-1008,1,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)","select name from singer where birth_year in (1948, 1949)",True,,False,1,1350,154,3.9,
+spider-1008,2,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)","select name from singer where birth_year in (1948, 1949)",True,,False,1,1350,198,3.7,2026-12-09 14:59:12
+spider-1008,3,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)","select name from singer where birth_year in (1948, 1949)",True,,False,1,1350,218,4.4,2026-12-14 18:25:47
+spider-119,1,"SELECT MIN(Weight) AS smallest_weight
+FROM cars_data
+WHERE Cylinders = 8
+  AND Year = 1974",select min(weight) as smallest_weight from cars_data where cylinders = 8 and year = 1974,False,,False,1,1494,222,4.0,
+spider-119,2,"SELECT MIN(Weight) AS smallest_weight
+FROM cars_data
+WHERE Cylinders = 8
+  AND Year = 1974",select min(weight) as smallest_weight from cars_data where cylinders = 8 and year = 1974,False,,False,1,1494,214,3.9,2026-12-09 14:59:34
+spider-119,3,"SELECT MIN(Weight) AS smallest_weight
+FROM cars_data
+WHERE Cylinders = 8
+  AND Year = 1974",select min(weight) as smallest_weight from cars_data where cylinders = 8 and year = 1974,False,,False,1,1494,251,3.7,2026-12-14 18:25:51
+spider-123,1,"SELECT 
+    c.CountryId AS id,
+    c.CountryName AS name
+FROM 
+    countries AS c
+WHERE 
+    EXISTS (SELECT 1 
+            FROM car_makers AS cm 
+            WHERE cm.Country = c.CountryId)","select c.countryid as id, c.countryname as name from countries as c where exists(select 1 from car_makers as cm where cm.country = c.countryid)",False,,False,1,1492,297,1.5,
+spider-123,2,"SELECT DISTINCT 
+    c.CountryId,
+    c.CountryName
+FROM countries AS c
+JOIN car_makers AS cm
+      ON cm.Country = c.CountryId","select distinct c.countryid, c.countryname from countries as c join car_makers as cm on cm.country = c.countryid",False,,False,1,1492,233,0.7,2026-12-09 15:04:27
+spider-123,3,"SELECT DISTINCT 
+    c.CountryId,
+    c.CountryName
+FROM countries AS c
+JOIN car_makers AS m
+      ON m.Country = c.CountryId","select distinct c.countryid, c.countryname from countries as c join car_makers as m on m.country = c.countryid",False,,False,1,1492,220,0.6,2026-12-14 18:26:26
+spider-151,1,"SELECT DISTINCT ml.Model
+FROM model_list AS ml
+JOIN car_makers AS cm      ON ml.Maker = cm.Id
+LEFT JOIN car_names AS cn  ON cn.Model = ml.Model
+LEFT JOIN cars_data AS cd  ON cd.Id = cn.MakeId
+WHERE cm.FullName = 'General Motors'
+   OR cd.Weight > 3500",select distinct ml.model from model_list as ml join car_makers as cm on ml.maker = cm.id left join car_names as cn on cn.model = ml.model left join cars_data as cd on cd.id = cn.makeid where cm.fullname = 'general motors' or cd.weight > 3500,True,,False,1,1497,628,2.2,
+spider-151,2,"SELECT DISTINCT ml.Model
+FROM model_list      AS ml
+JOIN car_makers      AS cm ON ml.Maker = cm.Id
+LEFT JOIN car_names  AS cn ON ml.Model = cn.Model
+LEFT JOIN cars_data  AS cd ON cn.MakeId = cd.Id
+WHERE cm.FullName = 'General Motors'
+   OR cd.Weight > 3500",select distinct ml.model from model_list as ml join car_makers as cm on ml.maker = cm.id left join car_names as cn on ml.model = cn.model left join cars_data as cd on cn.makeid = cd.id where cm.fullname = 'general motors' or cd.weight > 3500,True,,False,1,1497,593,1.9,2026-12-09 15:09:23
+spider-151,3,"SELECT DISTINCT ml.Model
+FROM model_list      AS ml
+JOIN car_makers      AS cm ON ml.Maker   = cm.Id
+JOIN car_names       AS cn ON cn.Model   = ml.Model
+JOIN cars_data       AS cd ON cd.Id      = cn.MakeId
+WHERE cm.FullName = 'General Motors'
+   OR cd.Weight   > 3500",select distinct ml.model from model_list as ml join car_makers as cm on ml.maker = cm.id join car_names as cn on cn.model = ml.model join cars_data as cd on cd.id = cn.makeid where cm.fullname = 'general motors' or cd.weight > 3500,True,,False,1,1497,462,1.4,2026-12-14 18:27:03
+spider-161,1,"SELECT COUNT(*) AS countries_with_more_than_2_makers
+FROM (
+    SELECT cm.Country
+    FROM car_makers AS cm
+    GROUP BY cm.Country
+    HAVING COUNT(*) > 2
+) AS t",select count(*) as countries_with_more_than_2_makers from (select cm.country from car_makers as cm group by cm.country having count(*) > 2) as t,True,,False,1,1487,224,4.0,2026-12-04 16:46:09
+spider-161,2,"SELECT COUNT(*) AS num_countries
+FROM (
+    SELECT Country
+    FROM car_makers
+    GROUP BY Country
+    HAVING COUNT(*) > 2
+) AS t",select count(*) as num_countries from (select country from car_makers group by country having count(*) > 2) as t,True,,False,1,1487,246,0.9,2026-12-09 15:27:55
+spider-161,3,"SELECT COUNT(*) AS num_countries
+FROM (
+    SELECT cm.Country
+    FROM car_makers AS cm
+    GROUP BY cm.Country
+    HAVING COUNT(*) > 2
+) AS sub",select count(*) as num_countries from (select cm.country from car_makers as cm group by cm.country having count(*) > 2) as sub,True,,False,1,1487,314,0.8,2026-12-14 18:29:03
+spider-171,1,"SELECT ml.Model
+FROM cars_data      AS cd
+JOIN car_names      AS cn ON cd.Id      = cn.MakeId
+JOIN model_list     AS ml ON cn.Model   = ml.Model
+JOIN car_makers     AS cm ON ml.Maker   = cm.Id
+WHERE cd.Weight < 3500
+  AND cm.FullName <> 'Ford Motor Company'",select ml.model from cars_data as cd join car_names as cn on cd.id = cn.makeid join model_list as ml on cn.model = ml.model join car_makers as cm on ml.maker = cm.id where cd.weight < 3500 and cm.fullname <> 'ford motor company',True,,False,1,1495,495,1.5,
+spider-171,2,"SELECT ml.Model
+FROM cars_data      AS cd
+JOIN car_names      AS cn ON cd.Id      = cn.MakeId
+JOIN model_list     AS ml ON cn.Model   = ml.Model
+JOIN car_makers     AS cm ON ml.Maker   = cm.Id
+WHERE cd.Weight < 3500
+  AND cm.FullName <> 'Ford Motor Company'",select ml.model from cars_data as cd join car_names as cn on cd.id = cn.makeid join model_list as ml on cn.model = ml.model join car_makers as cm on ml.maker = cm.id where cd.weight < 3500 and cm.fullname <> 'ford motor company',True,,False,1,1495,548,1.6,2026-12-09 15:06:55
+spider-171,3,"SELECT ml.Model
+FROM cars_data      AS cd
+JOIN car_names      AS cn ON cd.Id      = cn.MakeId
+JOIN model_list     AS ml ON cn.Model   = ml.Model
+JOIN car_makers     AS cm ON ml.Maker   = cm.Id
+WHERE cd.Weight < 3500
+  AND cm.FullName <> 'Ford Motor Company'",select ml.model from cars_data as cd join car_names as cn on cd.id = cn.makeid join model_list as ml on cn.model = ml.model join car_makers as cm on ml.maker = cm.id where cd.weight < 3500 and cm.fullname <> 'ford motor company',True,,False,1,1495,620,2.2,2026-12-14 18:26:43
+spider-239,1,"SELECT DISTINCT a.Airline
+FROM airlines AS a
+JOIN flights  AS f ON a.Airline = f.Airline
+WHERE f.SourceAirport = 'CVO'
+  AND a.Airline NOT IN (
+        SELECT Airline
+        FROM flights
+        WHERE SourceAirport = 'APG'
+      )",select distinct a.airline from airlines as a join flights as f on a.airline = f.airline where not a.airline in (select airline from flights where sourceairport = 'apg') and f.sourceairport = 'cvo',True,,False,1,1307,420,4.1,
+spider-239,2,"SELECT DISTINCT a.Airline
+FROM airlines AS a
+JOIN flights  AS f ON a.Airline = f.Airline
+WHERE f.SourceAirport = 'CVO'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM flights f2
+        WHERE f2.Airline = a.Airline
+          AND f2.SourceAirport = 'APG'
+      )",select distinct a.airline from airlines as a join flights as f on a.airline = f.airline where not exists(select 1 from flights as f2 where f2.airline = a.airline and f2.sourceairport = 'apg') and f.sourceairport = 'cvo',True,,False,1,1307,369,4.9,2026-12-09 15:30:02
+spider-239,3,"SELECT DISTINCT f.Airline
+FROM   flights AS f
+WHERE  f.SourceAirport = 'CVO'
+  AND  f.Airline NOT IN (
+        SELECT Airline
+        FROM   flights
+        WHERE  SourceAirport = 'APG'
+      )",select distinct f.airline from flights as f where not f.airline in (select airline from flights where sourceairport = 'apg') and f.sourceairport = 'cvo',True,,False,1,1307,382,4.0,2026-12-14 18:29:19
+spider-311,1,"SELECT 
+    t.Template_ID,
+    t.Template_Type_Code
+FROM Templates AS t
+JOIN (
+    SELECT 
+        d.Template_ID,
+        COUNT(*) AS doc_cnt
+    FROM Documents AS d
+    GROUP BY d.Template_ID
+    ORDER BY doc_cnt DESC
+    LIMIT 1
+) AS top_t
+ON t.Template_ID = top_t.Template_ID","select t.template_id, t.template_type_code from templates as t join (select d.template_id, count(*) as doc_cnt from documents as d group by d.template_id order by doc_cnt desc limit 1) as top_t on t.template_id = top_t.template_id",True,,False,1,1395,313,1.1,
+spider-311,2,"SELECT 
+    t.Template_ID,
+    t.Template_Type_Code
+FROM 
+    Templates AS t
+JOIN (
+    SELECT 
+        d.Template_ID,
+        COUNT(*) AS doc_cnt
+    FROM 
+        Documents AS d
+    GROUP BY 
+        d.Template_ID
+    ORDER BY 
+        doc_cnt DESC
+    LIMIT 1
+) AS top_t ON t.Template_ID = top_t.Template_ID","select t.template_id, t.template_type_code from templates as t join (select d.template_id, count(*) as doc_cnt from documents as d group by d.template_id order by doc_cnt desc limit 1) as top_t on t.template_id = top_t.template_id",True,,False,1,1395,273,0.8,2026-12-09 15:03:46
+spider-311,3,"SELECT 
+    t.Template_ID,
+    t.Template_Type_Code
+FROM Templates AS t
+JOIN (
+    SELECT 
+        Template_ID,
+        COUNT(*) AS doc_cnt
+    FROM Documents
+    GROUP BY Template_ID
+) AS d
+    ON t.Template_ID = d.Template_ID
+ORDER BY d.doc_cnt DESC
+LIMIT 1","select t.template_id, t.template_type_code from templates as t join (select template_id, count(*) as doc_cnt from documents group by template_id) as d on t.template_id = d.template_id order by d.doc_cnt desc limit 1",False,,False,1,1395,305,0.8,2026-12-14 18:26:21
+spider-325,1,"SELECT COUNT(*) AS templates_with_cv
+FROM Templates AS t
+JOIN Ref_Template_Types AS r
+  ON t.Template_Type_Code = r.Template_Type_Code
+WHERE r.Template_Type_Description = 'CV'",select count(*) as templates_with_cv from templates as t join ref_template_types as r on t.template_type_code = r.template_type_code where r.template_type_description = 'cv',True,,False,1,1388,304,4.0,
+spider-325,2,"SELECT COUNT(*) AS templates_with_cv
+FROM Templates AS t
+JOIN Ref_Template_Types AS r
+  ON t.Template_Type_Code = r.Template_Type_Code
+WHERE r.Template_Type_Description = 'CV'",select count(*) as templates_with_cv from templates as t join ref_template_types as r on t.template_type_code = r.template_type_code where r.template_type_description = 'cv',True,,False,1,1388,272,3.8,2026-12-09 14:58:52
+spider-325,3,"SELECT COUNT(*) AS templates_with_cv
+FROM   Templates AS t
+JOIN   Ref_Template_Types AS r
+       ON t.Template_Type_Code = r.Template_Type_Code
+WHERE  r.Template_Type_Description = 'CV'",select count(*) as templates_with_cv from templates as t join ref_template_types as r on t.template_type_code = r.template_type_code where r.template_type_description = 'cv',True,,False,1,1388,268,3.7,2026-12-14 18:25:43
+spider-343,1,"SELECT 
+    t.Template_Type_Code
+FROM 
+    Documents   AS d
+JOIN 
+    Templates   AS t ON d.Template_ID = t.Template_ID
+GROUP BY 
+    t.Template_Type_Code
+ORDER BY 
+    COUNT(*) DESC
+LIMIT 1",select t.template_type_code from documents as d join templates as t on d.template_id = t.template_id group by t.template_type_code order by count(*) desc limit 1,True,,False,1,1391,275,4.1,
+spider-343,2,"SELECT 
+    t.Template_Type_Code,
+    COUNT(*) AS document_count
+FROM Templates AS t
+JOIN Documents AS d
+      ON d.Template_ID = t.Template_ID
+GROUP BY t.Template_Type_Code
+ORDER BY document_count DESC
+LIMIT 1","select t.template_type_code, count(*) as document_count from templates as t join documents as d on d.template_id = t.template_id group by t.template_type_code order by document_count desc limit 1",False,,False,1,1391,273,0.8,2026-12-09 15:01:19
+spider-343,3,"SELECT 
+    t.Template_Type_Code,
+    COUNT(*) AS document_count
+FROM 
+    Templates AS t
+JOIN 
+    Documents AS d
+      ON d.Template_ID = t.Template_ID
+GROUP BY 
+    t.Template_Type_Code
+ORDER BY 
+    document_count DESC
+LIMIT 1","select t.template_type_code, count(*) as document_count from templates as t join documents as d on d.template_id = t.template_id group by t.template_type_code order by document_count desc limit 1",False,,False,1,1391,388,1.0,2026-12-14 18:26:02
+spider-426,1,"SELECT v.Name
+FROM   visitor AS v
+JOIN   visit   AS vi ON v.ID = vi.visitor_ID
+JOIN   museum  AS m  ON vi.Museum_ID = m.Museum_ID
+GROUP BY v.ID, v.Name
+HAVING SUM(CASE WHEN CAST(m.Open_Year AS INTEGER) < 2009 THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN CAST(m.Open_Year AS INTEGER) > 2011 THEN 1 ELSE 0 END) > 0","select v.name from visitor as v join visit as vi on v.id = vi.visitor_id join museum as m on vi.museum_id = m.museum_id group by v.id, v.name having sum(case when cast(m.open_year as integer) < 2009 then 1 else 0 end) > 0 and sum(case when cast(m.open_year as integer) > 2011 then 1 else 0 end) > 0",True,,False,1,1390,402,4.3,2026-12-04 16:54:40
+spider-426,2,"SELECT DISTINCT v.Name
+FROM   visitor v
+WHERE  EXISTS ( SELECT 1
+                FROM   visit vi
+                       JOIN museum m ON vi.Museum_ID = m.Museum_ID
+                WHERE  vi.visitor_ID = v.ID
+                  AND  m.Open_Year < 2009 )
+  AND  EXISTS ( SELECT 1
+                FROM   visit vi
+                       JOIN museum m ON vi.Museum_ID = m.Museum_ID
+                WHERE  vi.visitor_ID = v.ID
+                  AND  m.Open_Year > 2011 )",select distinct v.name from visitor as v where exists(select 1 from visit as vi join museum as m on vi.museum_id = m.museum_id where vi.visitor_id = v.id and m.open_year < 2009) and exists(select 1 from visit as vi join museum as m on vi.museum_id = m.museum_id where vi.visitor_id = v.id and m.open_year > 2011),True,,False,1,1390,493,4.5,2026-12-09 15:40:10
+spider-426,3,"SELECT v.Name
+FROM   visitor AS v
+JOIN   visit   AS vi ON v.ID = vi.visitor_ID
+JOIN   museum  AS m  ON vi.Museum_ID = m.Museum_ID
+GROUP BY v.ID, v.Name
+HAVING SUM(CASE WHEN CAST(m.Open_Year AS INTEGER) < 2009 THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN CAST(m.Open_Year AS INTEGER) > 2011 THEN 1 ELSE 0 END) > 0","select v.name from visitor as v join visit as vi on v.id = vi.visitor_id join museum as m on vi.museum_id = m.museum_id group by v.id, v.name having sum(case when cast(m.open_year as integer) < 2009 then 1 else 0 end) > 0 and sum(case when cast(m.open_year as integer) > 2011 then 1 else 0 end) > 0",True,,False,1,1390,398,4.4,2026-12-14 18:30:51
+spider-447,1,"SELECT 
+    p.first_name || ' ' || p.last_name AS winner_name
+FROM 
+    matches AS m
+JOIN 
+    players AS p
+    ON m.winner_id = p.player_id
+WHERE 
+    m.year IN (2013, 2016)
+GROUP BY 
+    p.player_id
+HAVING 
+    COUNT(DISTINCT m.year) = 2","select p.first_name || ' ' || p.last_name as winner_name from matches as m join players as p on m.winner_id = p.player_id where m.year in (2013, 2016) group by p.player_id having count(distinct m.year) = 2",True,,False,2,3623,1396,9.4,2026-12-04 16:50:22
+spider-447,2,"SELECT 
+    p.first_name,
+    p.last_name
+FROM 
+    players AS p
+JOIN 
+    matches AS m
+    ON p.player_id = m.winner_id
+WHERE 
+    m.year IN (2013, 2016)
+GROUP BY 
+    p.player_id,
+    p.first_name,
+    p.last_name
+HAVING 
+    COUNT(DISTINCT m.year) = 2","select p.first_name, p.last_name from players as p join matches as m on p.player_id = m.winner_id where m.year in (2013, 2016) group by p.player_id, p.first_name, p.last_name having count(distinct m.year) = 2",False,,False,2,3631,1088,8.3,2026-12-09 15:33:52
+spider-447,3,"SELECT 
+    p.first_name || ' ' || p.last_name AS winner_name
+FROM 
+    matches AS m
+JOIN 
+    players AS p
+    ON m.winner_id = p.player_id
+WHERE 
+    m.year IN (2013, 2016)
+GROUP BY 
+    p.player_id
+HAVING 
+    COUNT(DISTINCT m.year) = 2","select p.first_name || ' ' || p.last_name as winner_name from matches as m join players as p on m.winner_id = p.player_id where m.year in (2013, 2016) group by p.player_id having count(distinct m.year) = 2",True,,False,2,3623,1191,7.1,2026-12-14 18:29:50
+spider-505,1,"SELECT 
+    b.name,
+    b.result,
+    b.bulgarian_commander
+FROM battle AS b
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM ship s
+    WHERE s.lost_in_battle = b.id
+      AND s.location = 'English Channel'
+)","select b.name, b.result, b.bulgarian_commander from battle as b where not exists(select 1 from ship as s where s.location = 'english channel' and s.lost_in_battle = b.id)",True,,False,1,1568,401,4.4,2026-12-04 16:48:16
+spider-505,2,"SELECT 
+    b.name,
+    b.result,
+    b.bulgarian_commander
+FROM 
+    battle AS b
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM ship AS s
+    WHERE s.lost_in_battle = b.id
+      AND s.location = 'English Channel'
+)","select b.name, b.result, b.bulgarian_commander from battle as b where not exists(select 1 from ship as s where s.location = 'english channel' and s.lost_in_battle = b.id)",True,,False,1,1568,348,4.5,2026-12-09 15:31:46
+spider-505,3,"SELECT 
+    b.`name`,
+    b.`result`,
+    b.`bulgarian_commander`
+FROM 
+    battle AS b
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM ship AS s
+    WHERE s.`lost_in_battle` = b.`id`
+      AND s.`location` = 'English Channel'
+)","select b.""name"", b.""result"", b.""bulgarian_commander"" from battle as b where not exists(select 1 from ship as s where s.""location"" = 'english channel' and s.""lost_in_battle"" = b.""id"")",True,,False,1,1568,337,4.1,2026-12-14 18:29:31
+spider-549,1,"SELECT s.last_name
+FROM   Students AS s
+JOIN   Addresses AS a
+       ON s.current_address_id = a.address_id
+WHERE  a.state_province_county = 'North Carolina'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM   Student_Enrolment AS se
+        WHERE  se.student_id = s.student_id
+      )",select s.last_name from students as s join addresses as a on s.current_address_id = a.address_id where not exists(select 1 from student_enrolment as se where se.student_id = s.student_id) and a.state_province_county = 'north carolina',False,,False,2,5063,1076,6.4,2026-12-04 16:49:40
+spider-549,2,"SELECT s.last_name
+FROM   Students AS s
+JOIN   Addresses AS a
+       ON s.current_address_id = a.address_id
+WHERE  a.state_province_county = 'North Carolina'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM   Student_Enrolment AS se
+        WHERE  se.student_id = s.student_id
+      )",select s.last_name from students as s join addresses as a on s.current_address_id = a.address_id where not exists(select 1 from student_enrolment as se where se.student_id = s.student_id) and a.state_province_county = 'north carolina',False,,False,2,5111,949,5.8,2026-12-09 15:33:10
+spider-549,3,"SELECT s.last_name
+FROM   Students AS s
+JOIN   Addresses AS a
+       ON s.current_address_id = a.address_id
+WHERE  a.state_province_county = 'North Carolina'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM   Student_Enrolment AS se
+        WHERE  se.student_id = s.student_id
+      )",select s.last_name from students as s join addresses as a on s.current_address_id = a.address_id where not exists(select 1 from student_enrolment as se where se.student_id = s.student_id) and a.state_province_county = 'north carolina',False,,False,2,5101,953,6.2,2026-12-14 18:29:43
+spider-575,1,"SELECT s.semester_name
+FROM Semesters AS s
+JOIN Student_Enrolment      AS se ON s.semester_id = se.semester_id
+JOIN Degree_Programs        AS dp ON se.degree_program_id = dp.degree_program_id
+GROUP BY s.semester_id, s.semester_name
+HAVING SUM(CASE WHEN dp.degree_summary_name = 'Master'   THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN dp.degree_summary_name = 'Bachelor' THEN 1 ELSE 0 END) > 0","select s.semester_name from semesters as s join student_enrolment as se on s.semester_id = se.semester_id join degree_programs as dp on se.degree_program_id = dp.degree_program_id group by s.semester_id, s.semester_name having sum(case when dp.degree_summary_name = 'bachelor' then 1 else 0 end) > 0 and sum(case when dp.degree_summary_name = 'master' then 1 else 0 end) > 0",False,,False,2,4974,1202,3.6,2026-12-04 16:51:04
+spider-575,2,"SELECT  s.semester_name
+FROM    Semesters AS s
+JOIN    Student_Enrolment AS se
+          ON s.semester_id = se.semester_id
+JOIN    Degree_Programs AS dp
+          ON se.degree_program_id = dp.degree_program_id
+WHERE   dp.degree_summary_name IN ('Master', 'Bachelor')
+GROUP BY s.semester_id, s.semester_name
+HAVING  COUNT(DISTINCT dp.degree_summary_name) = 2","select s.semester_name from semesters as s join student_enrolment as se on s.semester_id = se.semester_id join degree_programs as dp on se.degree_program_id = dp.degree_program_id where dp.degree_summary_name in ('master', 'bachelor') group by s.semester_id, s.semester_name having count(distinct dp.degree_summary_name) = 2",False,,False,2,4974,1043,3.8,2026-12-09 15:34:34
+spider-575,3,"SELECT s.semester_name
+FROM   Student_Enrolment      AS se
+JOIN   Degree_Programs        AS dp  ON se.degree_program_id = dp.degree_program_id
+JOIN   Semesters              AS s   ON se.semester_id = s.semester_id
+WHERE  dp.degree_summary_name IN ('Bachelor', 'Master')
+GROUP BY s.semester_id, s.semester_name
+HAVING COUNT(DISTINCT dp.degree_summary_name) = 2","select s.semester_name from student_enrolment as se join degree_programs as dp on se.degree_program_id = dp.degree_program_id join semesters as s on se.semester_id = s.semester_id where dp.degree_summary_name in ('bachelor', 'master') group by s.semester_id, s.semester_name having count(distinct dp.degree_summary_name) = 2",False,,False,2,4974,1263,3.7,2026-12-14 18:29:54
+spider-59,1,"SELECT s.Fname
+FROM Student AS s
+JOIN Has_Pet   AS hp ON s.StuID = hp.StuID
+JOIN Pets      AS p  ON hp.PetID = p.PetID
+WHERE p.PetType IN ('cat', 'dog')
+GROUP BY s.StuID, s.Fname
+HAVING COUNT(DISTINCT p.PetType) = 2","select s.fname from student as s join has_pet as hp on s.stuid = hp.stuid join pets as p on hp.petid = p.petid where p.pettype in ('cat', 'dog') group by s.stuid, s.fname having count(distinct p.pettype) = 2",True,,False,1,1330,282,3.9,2026-12-04 16:54:19
+spider-59,2,"SELECT s.Fname
+FROM   Student      AS s
+JOIN   Has_Pet      AS hp ON s.StuID = hp.StuID
+JOIN   Pets         AS p  ON hp.PetID = p.PetID
+WHERE  p.PetType IN ('cat', 'dog')
+GROUP BY s.StuID, s.Fname
+HAVING COUNT(DISTINCT p.PetType) = 2","select s.fname from student as s join has_pet as hp on s.stuid = hp.stuid join pets as p on hp.petid = p.petid where p.pettype in ('cat', 'dog') group by s.stuid, s.fname having count(distinct p.pettype) = 2",True,,False,1,1330,273,3.8,2026-12-09 15:39:49
+spider-59,3,"SELECT DISTINCT s.Fname
+FROM   Student AS s
+JOIN   Has_Pet   AS hp ON s.StuID = hp.StuID
+JOIN   Pets      AS p  ON hp.PetID = p.PetID
+GROUP BY s.StuID, s.Fname
+HAVING SUM(CASE WHEN p.PetType = 'cat' THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN p.PetType = 'dog' THEN 1 ELSE 0 END) > 0","select distinct s.fname from student as s join has_pet as hp on s.stuid = hp.stuid join pets as p on hp.petid = p.petid group by s.stuid, s.fname having sum(case when p.pettype = 'cat' then 1 else 0 end) > 0 and sum(case when p.pettype = 'dog' then 1 else 0 end) > 0",True,,False,1,1330,446,4.2,2026-12-14 18:30:46
+spider-635,1,"SELECT DISTINCT tc.Country
+FROM TV_Channel AS tc
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Cartoon AS ct
+    WHERE ct.Channel = tc.id
+      AND ct.Written_by = 'Todd Casey'
+)",select distinct tc.country from tv_channel as tc where not exists(select 1 from cartoon as ct where ct.channel = tc.id and ct.written_by = 'todd casey'),False,,False,2,3717,795,5.7,2026-12-04 16:48:57
+spider-635,2,"SELECT DISTINCT tc.Country
+FROM TV_Channel AS tc
+WHERE tc.Country NOT IN (
+    SELECT DISTINCT tc2.Country
+    FROM Cartoon AS ca
+    JOIN TV_Channel AS tc2 ON ca.Channel = tc2.id
+    WHERE ca.Written_by = 'Todd Casey'
+)",select distinct tc.country from tv_channel as tc where not tc.country in (select distinct tc2.country from cartoon as ca join tv_channel as tc2 on ca.channel = tc2.id where ca.written_by = 'todd casey'),True,,False,2,3717,924,5.8,2026-12-09 15:32:28
+spider-635,3,"SELECT DISTINCT tc.Country
+FROM TV_Channel AS tc
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Cartoon AS ct
+    JOIN TV_Channel AS tc2 ON ct.Channel = tc2.id
+    WHERE tc2.Country = tc.Country
+      AND ct.Written_by = 'Todd Casey'
+)",select distinct tc.country from tv_channel as tc where not exists(select 1 from cartoon as ct join tv_channel as tc2 on ct.channel = tc2.id where ct.written_by = 'todd casey' and tc2.country = tc.country),True,,False,2,3717,863,5.6,2026-12-14 18:29:37
+spider-65,1,"SELECT s.Fname,
+       s.Age
+FROM   Student AS s
+WHERE  EXISTS ( SELECT 1
+                FROM   Has_Pet hp
+                       JOIN Pets p ON hp.PetID = p.PetID
+                WHERE  hp.StuID = s.StuID
+                       AND p.PetType = 'dog' )
+  AND NOT EXISTS ( SELECT 1
+                   FROM   Has_Pet hp
+                          JOIN Pets p ON hp.PetID = p.PetID
+                   WHERE  hp.StuID = s.StuID
+                          AND p.PetType = 'cat' )","select s.fname, s.age from student as s where exists(select 1 from has_pet as hp join pets as p on hp.petid = p.petid where hp.stuid = s.stuid and p.pettype = 'dog') and not exists(select 1 from has_pet as hp join pets as p on hp.petid = p.petid where hp.stuid = s.stuid and p.pettype = 'cat')",True,,False,1,1338,491,1.5,2026-12-04 16:55:02
+spider-65,2,"SELECT s.Fname,
+       s.Age
+FROM   Student AS s
+WHERE  EXISTS ( SELECT 1
+                FROM   Has_Pet hp
+                       JOIN Pets p ON hp.PetID = p.PetID
+                WHERE  hp.StuID = s.StuID
+                  AND  p.PetType = 'dog' )
+  AND  NOT EXISTS ( SELECT 1
+                    FROM   Has_Pet hp
+                           JOIN Pets p ON hp.PetID = p.PetID
+                    WHERE  hp.StuID = s.StuID
+                      AND  p.PetType = 'cat' )","select s.fname, s.age from student as s where exists(select 1 from has_pet as hp join pets as p on hp.petid = p.petid where hp.stuid = s.stuid and p.pettype = 'dog') and not exists(select 1 from has_pet as hp join pets as p on hp.petid = p.petid where hp.stuid = s.stuid and p.pettype = 'cat')",True,,False,1,1338,362,1.1,2026-12-09 15:40:31
+spider-65,3,"SELECT s.Fname,
+       s.Age
+FROM   Student AS s
+WHERE  EXISTS ( SELECT 1
+                FROM   Has_Pet hp
+                       JOIN Pets p ON hp.PetID = p.PetID
+                WHERE  hp.StuID = s.StuID
+                  AND  p.PetType = 'dog' )
+  AND NOT EXISTS ( SELECT 1
+                   FROM   Has_Pet hp
+                          JOIN Pets p ON hp.PetID = p.PetID
+                   WHERE  hp.StuID = s.StuID
+                     AND  p.PetType = 'cat' )","select s.fname, s.age from student as s where exists(select 1 from has_pet as hp join pets as p on hp.petid = p.petid where hp.stuid = s.stuid and p.pettype = 'dog') and not exists(select 1 from has_pet as hp join pets as p on hp.petid = p.petid where hp.stuid = s.stuid and p.pettype = 'cat')",True,,False,1,1338,493,1.2,2026-12-14 18:30:52
+spider-659,1,"SELECT DISTINCT p.Name
+FROM   people AS p
+JOIN   poker_player AS pp
+       ON p.People_ID = pp.People_ID",select distinct p.name from people as p join poker_player as pp on p.people_id = pp.people_id,True,,False,1,1383,146,3.8,
+spider-659,2,"SELECT DISTINCT p.Name
+FROM   people AS p
+JOIN   poker_player AS pp
+       ON p.People_ID = pp.People_ID",select distinct p.name from people as p join poker_player as pp on p.people_id = pp.people_id,True,,False,1,1383,207,3.7,2026-12-09 15:04:48
+spider-659,3,"SELECT DISTINCT p.Name
+FROM   people AS p
+JOIN   poker_player AS pp
+       ON p.People_ID = pp.People_ID",select distinct p.name from people as p join poker_player as pp on p.people_id = pp.people_id,True,,False,1,1383,150,3.5,2026-12-14 18:26:29
+spider-700,1,"SELECT a.area_code
+FROM   VOTES v
+JOIN   CONTESTANTS c   ON v.contestant_number = c.contestant_number
+JOIN   AREA_CODE_STATE a ON v.state = a.state
+WHERE  c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss')
+GROUP BY a.area_code
+HAVING COUNT(DISTINCT c.contestant_name) = 2","select a.area_code from votes as v join contestants as c on v.contestant_number = c.contestant_number join area_code_state as a on v.state = a.state where c.contestant_name in ('tabatha gehling', 'kelly clauss') group by a.area_code having count(distinct c.contestant_name) = 2",True,,False,1,1235,365,4.2,
+spider-700,2,"SELECT ac.area_code
+FROM   AREA_CODE_STATE AS ac
+JOIN   VOTES          AS v  ON v.state = ac.state
+JOIN   CONTESTANTS    AS c  ON c.contestant_number = v.contestant_number
+WHERE  c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss')
+GROUP BY ac.area_code
+HAVING COUNT(DISTINCT c.contestant_name) = 2","select ac.area_code from area_code_state as ac join votes as v on v.state = ac.state join contestants as c on c.contestant_number = v.contestant_number where c.contestant_name in ('tabatha gehling', 'kelly clauss') group by ac.area_code having count(distinct c.contestant_name) = 2",True,,False,1,1235,511,4.6,2026-12-09 15:37:22
+spider-700,3,"SELECT ac.area_code
+FROM VOTES v
+JOIN CONTESTANTS c      ON v.contestant_number = c.contestant_number
+JOIN AREA_CODE_STATE ac ON v.state = ac.state
+WHERE c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss')
+GROUP BY ac.area_code
+HAVING COUNT(DISTINCT c.contestant_name) = 2","select ac.area_code from votes as v join contestants as c on v.contestant_number = c.contestant_number join area_code_state as ac on v.state = ac.state where c.contestant_name in ('tabatha gehling', 'kelly clauss') group by ac.area_code having count(distinct c.contestant_name) = 2",True,,False,1,1235,355,4.0,2026-12-14 18:30:29
+spider-744,1,"SELECT COUNT(*) AS countries_with_english_and_dutch
+FROM (
+    SELECT CountryCode
+    FROM countrylanguage
+    WHERE Language IN ('English', 'Dutch')
+    GROUP BY CountryCode
+    HAVING COUNT(DISTINCT Language) = 2
+) AS sub","select count(*) as countries_with_english_and_dutch from (select countrycode from countrylanguage where language in ('english', 'dutch') group by countrycode having count(distinct language) = 2) as sub",True,,False,1,1769,273,1.1,2026-12-04 16:47:54
+spider-744,2,"SELECT COUNT(DISTINCT cl_en.CountryCode) AS countries_with_english_and_dutch
+FROM countrylanguage AS cl_en
+JOIN countrylanguage AS cl_nl
+  ON cl_en.CountryCode = cl_nl.CountryCode
+WHERE cl_en.Language = 'English'
+  AND cl_nl.Language = 'Dutch'",select count(distinct cl_en.countrycode) as countries_with_english_and_dutch from countrylanguage as cl_en join countrylanguage as cl_nl on cl_en.countrycode = cl_nl.countrycode where cl_en.language = 'english' and cl_nl.language = 'dutch',True,,False,1,1769,248,1.0,2026-12-09 15:31:25
+spider-744,3,"SELECT COUNT(DISTINCT cl_en.CountryCode) AS countries_speaking_english_and_dutch
+FROM countrylanguage AS cl_en
+JOIN countrylanguage AS cl_nl
+  ON cl_en.CountryCode = cl_nl.CountryCode
+WHERE cl_en.Language = 'English'
+  AND cl_nl.Language = 'Dutch'",select count(distinct cl_en.countrycode) as countries_speaking_english_and_dutch from countrylanguage as cl_en join countrylanguage as cl_nl on cl_en.countrycode = cl_nl.countrycode where cl_en.language = 'english' and cl_nl.language = 'dutch',True,,False,1,1769,236,0.6,2026-12-14 18:29:27
+spider-774,1,"SELECT Name
+FROM   country
+WHERE  Continent = 'Africa'
+  AND  Population < (
+        SELECT MIN(Population)
+        FROM   country
+        WHERE  Continent = 'Asia'
+      )",select name from country where continent = 'africa' and population < (select min(population) from country where continent = 'asia'),False,,False,1,1777,325,4.3,2026-12-04 16:42:18
+spider-774,2,"SELECT Name
+FROM   country
+WHERE  Continent = 'Africa'
+  AND  Population < (
+        SELECT MIN(Population)
+        FROM   country
+        WHERE  Continent = 'Asia'
+      )",select name from country where continent = 'africa' and population < (select min(population) from country where continent = 'asia'),False,,False,1,1777,350,1.0,2026-12-09 15:22:19
+spider-774,3,"-- Retrieve African countries whose population is less than the population of at least one Asian country
+SELECT c.Name
+FROM   country AS c
+WHERE  c.Continent = 'Africa'
+  AND  c.Population IS NOT NULL
+  AND  c.Population < (
+        SELECT MAX(a.Population)
+        FROM   country AS a
+        WHERE  a.Continent = 'Asia'
+          AND  a.Population IS NOT NULL
+      )",-- retrieve african countries whose population is less than the population of at least one asian country select c.name from country as c where c.continent = 'africa' and c.population is not null and c.population < ( select max(a.population) from country as a where a.continent = 'asia' and a.population is not null ),True,,False,2,2968,861,2.1,2026-12-14 18:28:27
+spider-777,1,"SELECT Name
+FROM   country
+WHERE  Continent = 'Asia'
+  AND  Population > (
+        SELECT MAX(Population)
+        FROM   country
+        WHERE  Continent = 'Africa'
+      )",select name from country where continent = 'asia' and population > (select max(population) from country where continent = 'africa'),False,,False,1,1778,247,4.0,
+spider-777,2,"SELECT Name
+FROM   country
+WHERE  Continent = 'Asia'
+  AND  Population > (
+        SELECT MAX(Population)
+        FROM   country
+        WHERE  Continent = 'Africa'
+      )",select name from country where continent = 'asia' and population > (select max(population) from country where continent = 'africa'),False,,False,1,1778,230,1.0,2026-12-09 15:18:49
+spider-777,3,"SELECT
+    Name
+FROM
+    country
+WHERE
+    Continent = 'Asia'
+    AND Population > (
+        SELECT MAX(Population)
+        FROM country
+        WHERE Continent = 'Africa'
+    )",select name from country where continent = 'asia' and population > (select max(population) from country where continent = 'africa'),False,,False,1,1778,291,0.7,2026-12-14 18:28:02
+spider-812,1,"SELECT Name
+FROM city
+WHERE Population BETWEEN 160000 AND 900000",select name from city where population between 160000 and 900000,True,,False,1,1776,197,3.9,
+spider-812,2,"SELECT Name
+FROM city
+WHERE Population BETWEEN 160000 AND 900000",select name from city where population between 160000 and 900000,True,,False,1,1776,190,3.7,2026-12-09 14:56:23
+spider-812,3,"SELECT Name
+FROM city
+WHERE Population BETWEEN 160000 AND 900000",select name from city where population between 160000 and 900000,True,,False,1,1776,158,3.5,2026-12-14 18:24:50
+spider-818,1,"SELECT COUNT(DISTINCT cl.CountryCode) AS SpanishTopCount
+FROM countrylanguage AS cl
+WHERE cl.Language = 'Spanish'
+  AND cl.Percentage = (
+        SELECT MAX(Percentage)
+        FROM countrylanguage
+        WHERE CountryCode = cl.CountryCode
+      )",select count(distinct cl.countrycode) as spanishtopcount from countrylanguage as cl where cl.language = 'spanish' and cl.percentage = (select max(percentage) from countrylanguage where countrycode = cl.countrycode),False,,False,1,1778,240,4.0,
+spider-818,2,"SELECT COUNT(DISTINCT cl.CountryCode) AS SpanishHighestCount
+FROM countrylanguage AS cl
+WHERE cl.Language = 'Spanish'
+  AND cl.Percentage = (
+        SELECT MAX(Percentage)
+        FROM countrylanguage
+        WHERE CountryCode = cl.CountryCode
+      )",select count(distinct cl.countrycode) as spanishhighestcount from countrylanguage as cl where cl.language = 'spanish' and cl.percentage = (select max(percentage) from countrylanguage where countrycode = cl.countrycode),False,,False,1,1778,248,1.3,2026-12-09 14:59:55
+spider-818,3,"SELECT COUNT(DISTINCT cl.CountryCode) AS SpanishTopCount
+FROM countrylanguage AS cl
+WHERE cl.Language = 'Spanish'
+  AND cl.Percentage = (
+        SELECT MAX(Percentage)
+        FROM countrylanguage
+        WHERE CountryCode = cl.CountryCode
+      )",select count(distinct cl.countrycode) as spanishtopcount from countrylanguage as cl where cl.language = 'spanish' and cl.percentage = (select max(percentage) from countrylanguage where countrycode = cl.countrycode),False,,False,1,1778,304,0.7,2026-12-14 18:25:52
+spider-856,1,"SELECT Record_Company
+FROM orchestra
+GROUP BY Record_Company
+HAVING SUM(CASE WHEN Year_of_Founded < 2003 THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN Year_of_Founded > 2003 THEN 1 ELSE 0 END) > 0",select record_company from orchestra group by record_company having sum(case when year_of_founded < 2003 then 1 else 0 end) > 0 and sum(case when year_of_founded > 2003 then 1 else 0 end) > 0,True,,False,1,1681,471,5.1,2026-12-04 16:47:34
+spider-856,2,"SELECT Record_Company
+FROM orchestra
+GROUP BY Record_Company
+HAVING 
+    SUM(CASE WHEN Year_of_Founded < 2003 THEN 1 ELSE 0 END) > 0
+    AND
+    SUM(CASE WHEN Year_of_Founded > 2003 THEN 1 ELSE 0 END) > 0",select record_company from orchestra group by record_company having sum(case when year_of_founded < 2003 then 1 else 0 end) > 0 and sum(case when year_of_founded > 2003 then 1 else 0 end) > 0,True,,False,1,1681,360,4.4,2026-12-09 15:31:04
+spider-856,3,"SELECT Record_Company
+FROM orchestra
+WHERE Year_of_Founded < 2003
+INTERSECT
+SELECT Record_Company
+FROM orchestra
+WHERE Year_of_Founded > 2003",select record_company from orchestra where year_of_founded < 2003 intersect select record_company from orchestra where year_of_founded > 2003,True,,False,1,1681,323,3.8,2026-12-14 18:29:26
+spider-890,1,"SELECT f2.name
+FROM   Highschooler AS h1
+JOIN   Friend      AS f  ON h1.ID = f.student_id
+JOIN   Highschooler AS f2 ON f.friend_id = f2.ID
+WHERE  h1.name = 'Kyle'",select f2.name from highschooler as h1 join friend as f on h1.id = f.student_id join highschooler as f2 on f.friend_id = f2.id where h1.name = 'kyle',True,,False,1,1171,266,4.0,
+spider-890,2,"SELECT f2.name
+FROM   Highschooler AS h1
+JOIN   Friend     AS f  ON h1.ID = f.student_id
+JOIN   Highschooler AS f2 ON f.friend_id = f2.ID
+WHERE  h1.name = 'Kyle'",select f2.name from highschooler as h1 join friend as f on h1.id = f.student_id join highschooler as f2 on f.friend_id = f2.id where h1.name = 'kyle',True,,False,1,1171,242,3.7,2026-12-09 15:04:06
+spider-890,3,"SELECT h2.name
+FROM Highschooler AS h1
+JOIN Friend      AS f  ON h1.ID = f.student_id
+JOIN Highschooler AS h2 ON f.friend_id = h2.ID
+WHERE h1.name = 'Kyle'",select h2.name from highschooler as h1 join friend as f on h1.id = f.student_id join highschooler as h2 on f.friend_id = h2.id where h1.name = 'kyle',True,,False,1,1171,244,3.6,2026-12-14 18:26:25
+spider-914,1,"SELECT AVG(grade) 
+FROM Highschooler 
+WHERE ID IN (SELECT student_id FROM Friend)",select avg(grade) from highschooler where id in (select student_id from friend),True,,False,1,1169,272,4.1,2026-12-04 16:45:48
+spider-914,2,"SELECT AVG(grade) AS average_grade
+FROM   Highschooler
+WHERE  ID IN (SELECT DISTINCT student_id FROM Friend)",select avg(grade) as average_grade from highschooler where id in (select distinct student_id from friend),True,,False,1,1169,275,0.9,2026-12-09 15:27:34
+spider-914,3,"SELECT AVG(h.grade) AS average_grade
+FROM Highschooler AS h
+WHERE EXISTS (
+    SELECT 1
+    FROM Friend AS f
+    WHERE f.student_id = h.ID
+)",select avg(h.grade) as average_grade from highschooler as h where exists(select 1 from friend as f where f.student_id = h.id),True,,False,1,1169,235,1.0,2026-12-14 18:29:02
+spider-916,1,"SELECT MIN(grade) AS min_grade
+FROM Highschooler AS h
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Friend AS f
+    WHERE f.student_id = h.ID OR f.friend_id = h.ID
+)",select min(grade) as min_grade from highschooler as h where not exists(select 1 from friend as f where f.student_id = h.id or f.friend_id = h.id),False,,False,1,1168,317,1.6,2026-12-04 16:46:31
+spider-916,2,"SELECT MIN(h.grade) AS min_grade
+FROM Highschooler AS h
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Friend AS f
+    WHERE f.student_id = h.ID
+       OR f.friend_id = h.ID
+)",select min(h.grade) as min_grade from highschooler as h where not exists(select 1 from friend as f where f.student_id = h.id or f.friend_id = h.id),False,,False,1,1168,307,0.9,2026-12-09 15:28:16
+spider-916,3,"SELECT MIN(h.grade) AS min_grade
+FROM   Highschooler AS h
+WHERE  NOT EXISTS (
+         SELECT 1
+         FROM   Friend AS f
+         WHERE  f.student_id = h.ID
+            OR  f.friend_id   = h.ID
+       )",select min(h.grade) as min_grade from highschooler as h where not exists(select 1 from friend as f where f.student_id = h.id or f.friend_id = h.id),False,,False,1,1168,293,1.3,2026-12-14 18:29:05
+spider-918,1,"SELECT state
+FROM   Owners
+INTERSECT
+SELECT state
+FROM   Professionals",select state from owners intersect select state from professionals,True,,False,2,5024,724,2.3,
+spider-918,2,"SELECT DISTINCT o.state
+FROM Owners AS o
+JOIN Professionals AS p
+  ON o.state = p.state",select distinct o.state from owners as o join professionals as p on o.state = p.state,True,,False,2,5032,925,2.9,2026-12-09 15:30:43
+spider-918,3,"SELECT DISTINCT o.state
+FROM   Owners      AS o
+JOIN   Professionals AS p
+       ON o.state = p.state",select distinct o.state from owners as o join professionals as p on o.state = p.state,True,,False,2,5218,941,2.2,2026-12-14 18:29:22
+spider-920,1,"SELECT AVG(D.age) AS average_age
+FROM Dogs AS D
+WHERE D.dog_id IN (SELECT DISTINCT dog_id FROM Treatments)",select avg(d.age) as average_age from dogs as d where d.dog_id in (select distinct dog_id from treatments),True,,False,2,4975,1123,3.8,2026-12-04 16:42:59
+spider-920,2,"SELECT AVG(CAST(d.age AS REAL)) AS average_age
+FROM   Dogs d
+WHERE  d.dog_id IN (SELECT DISTINCT dog_id
+                    FROM   Treatments)",select avg(cast(d.age as real)) as average_age from dogs as d where d.dog_id in (select distinct dog_id from treatments),True,,False,2,5448,827,2.4,2026-12-09 15:23:01
+spider-920,3,"SELECT AVG(age) AS average_dog_age
+FROM   Dogs
+WHERE  dog_id IN (SELECT DISTINCT dog_id FROM Treatments)",select avg(age) as average_dog_age from dogs where dog_id in (select distinct dog_id from treatments),True,,False,2,5170,1089,2.7,2026-12-14 18:28:30
+spider-924,1,"SELECT d.name
+FROM Dogs AS d
+LEFT JOIN Treatments AS t
+       ON d.dog_id = t.dog_id
+GROUP BY d.dog_id, d.name
+HAVING COALESCE(SUM(t.cost_of_treatment), 0) <= 1000","select d.name from dogs as d left join treatments as t on d.dog_id = t.dog_id group by d.dog_id, d.name having coalesce(sum(t.cost_of_treatment), 0) <= 1000",True,,False,2,5478,1019,6.0,2026-12-04 16:41:56
+spider-924,2,"SELECT d.name
+FROM Dogs AS d
+LEFT JOIN Treatments AS t
+       ON d.dog_id = t.dog_id
+GROUP BY d.dog_id, d.name
+HAVING COALESCE(SUM(t.cost_of_treatment), 0) <= 1000","select d.name from dogs as d left join treatments as t on d.dog_id = t.dog_id group by d.dog_id, d.name having coalesce(sum(t.cost_of_treatment), 0) <= 1000",True,,False,2,5410,1100,6.3,2026-12-09 15:21:58
+spider-924,3,"SELECT d.name
+FROM   Dogs AS d
+LEFT JOIN Treatments AS t
+       ON d.dog_id = t.dog_id
+GROUP BY d.dog_id, d.name
+HAVING COALESCE(SUM(t.cost_of_treatment), 0) <= 1000","select d.name from dogs as d left join treatments as t on d.dog_id = t.dog_id group by d.dog_id, d.name having coalesce(sum(t.cost_of_treatment), 0) <= 1000",True,,False,2,5127,1023,6.2,2026-12-14 18:28:24
+spider-954,1,"/* 1. Count how many dogs belong to each breed */
+WITH breed_counts AS (
+    SELECT breed_code,
+           COUNT(*) AS cnt
+    FROM   Dogs
+    GROUP BY breed_code
+),
+
+/* 2. Find the smallest count (the “rarest” breed) */
+min_cnt AS (
+    SELECT MIN(cnt) AS min_cnt
+    FROM   breed_counts
+),
+
+/* 3. Get the breed_code(s) that have that smallest count */
+rarest_breeds AS (
+    SELECT breed_code
+    FROM   breed_counts
+    WHERE  cnt = (SELECT min_cnt FROM min_cnt)
+)
+
+SELECT  d.name               AS dog_name,
+        t.date_of_treatment  AS treatment_date
+FROM    Dogs d
+JOIN    rarest_breeds rb
+        ON d.breed_code = rb.breed_code
+LEFT JOIN Treatments t
+        ON t.dog_id = d.dog_id
+ORDER BY d.name, t.date_of_treatment","/* 1. count how many dogs belong to each breed */ with breed_counts as (select breed_code, count(*) as cnt from dogs group by breed_code), min_cnt /* 2. find the smallest count (the “rarest” breed) */ as (select min(cnt) as min_cnt from breed_counts), rarest_breeds /* 3. get the breed_code(s) that have that smallest count */ as (select breed_code from breed_counts where cnt = (select min_cnt from min_cnt)) select d.name as dog_name, t.date_of_treatment as treatment_date from dogs as d join rarest_breeds as rb on d.breed_code = rb.breed_code left join treatments as t on t.dog_id = d.dog_id order by d.name, t.date_of_treatment",False,,False,2,5450,1256,26.7,
+spider-954,2,"WITH breed_counts AS (
+    SELECT breed_code, COUNT(*) AS cnt
+    FROM Dogs
+    GROUP BY breed_code
+),
+rarest_breed AS (
+    SELECT breed_code
+    FROM breed_counts
+    WHERE cnt = (SELECT MIN(cnt) FROM breed_counts)
+)
+SELECT d.name        AS dog_name,
+       t.date_of_treatment
+FROM   Dogs d
+JOIN   Treatments t ON d.dog_id = t.dog_id
+WHERE  d.breed_code IN (SELECT breed_code FROM rarest_breed)","with breed_counts as (select breed_code, count(*) as cnt from dogs group by breed_code), rarest_breed as (select breed_code from breed_counts where cnt = (select min(cnt) from breed_counts)) select d.name as dog_name, t.date_of_treatment from dogs as d join treatments as t on d.dog_id = t.dog_id where d.breed_code in (select breed_code from rarest_breed)",False,,False,2,4913,1677,4.3,2026-12-09 15:25:28
+spider-954,3,"/*  Find the breed(s) that have the fewest dogs (the rarest breed)   */
+WITH breed_counts AS (
+    SELECT breed_code,
+           COUNT(*) AS cnt
+    FROM   Dogs
+    GROUP BY breed_code
+),
+rarest_breeds AS (
+    SELECT breed_code
+    FROM   breed_counts
+    WHERE  cnt = (SELECT MIN(cnt) FROM breed_counts)
+)
+
+/*  List each dog of those breed(s) together with all of its treatment dates  */
+SELECT d.name               AS dog_name,
+       t.date_of_treatment  AS treatment_date
+FROM   Dogs        d
+JOIN   rarest_breeds rb ON d.breed_code = rb.breed_code
+JOIN   Treatments   t  ON t.dog_id = d.dog_id
+ORDER BY d.name, t.date_of_treatment","/* find the breed(s) that have the fewest dogs (the rarest breed) */ with breed_counts as (select breed_code, count(*) as cnt from dogs group by breed_code), rarest_breeds /* list each dog of those breed(s) together with all of its treatment dates */ as (select breed_code from breed_counts where cnt = (select min(cnt) from breed_counts)) select d.name as dog_name, t.date_of_treatment as treatment_date from dogs as d join rarest_breeds as rb on d.breed_code = rb.breed_code join treatments as t on t.dog_id = d.dog_id order by d.name, t.date_of_treatment",False,,False,2,5422,1342,3.3,2026-12-14 18:28:45
+spider-960,1,"SELECT DISTINCT o.last_name
+FROM   Owners AS o
+JOIN   Dogs   AS d ON o.owner_id = d.owner_id
+WHERE  CAST(d.age AS INTEGER) = (
+           SELECT MIN(CAST(age AS INTEGER))
+           FROM   Dogs
+       )",select distinct o.last_name from owners as o join dogs as d on o.owner_id = d.owner_id where cast(d.age as integer) = (select min(cast(age as integer)) from dogs),False,,False,2,5462,1173,3.0,2026-12-04 16:47:12
+spider-960,2,"SELECT o.last_name
+FROM   Owners AS o
+JOIN   Dogs   AS d ON o.owner_id = d.owner_id
+WHERE  CAST(d.age AS INTEGER) = (
+           SELECT MIN(CAST(age AS INTEGER))
+           FROM   Dogs
+       )",select o.last_name from owners as o join dogs as d on o.owner_id = d.owner_id where cast(d.age as integer) = (select min(cast(age as integer)) from dogs),False,,False,2,5223,1113,3.5,2026-12-09 15:28:58
+spider-960,3,"SELECT o.last_name
+FROM   Owners AS o
+JOIN   Dogs   AS d ON o.owner_id = d.owner_id
+WHERE  CAST(d.age AS INTEGER) = (
+           SELECT MIN(CAST(age AS INTEGER))
+           FROM   Dogs
+       )",select o.last_name from owners as o join dogs as d on o.owner_id = d.owner_id where cast(d.age as integer) = (select min(cast(age as integer)) from dogs),False,,False,2,5438,1218,4.9,2026-12-14 18:29:10
+spider-982,1,"SELECT COUNT(*) AS professionals_without_treatments
+FROM Professionals AS p
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Treatments AS t
+    WHERE t.professional_id = p.professional_id
+)",select count(*) as professionals_without_treatments from professionals as p where not exists(select 1 from treatments as t where t.professional_id = p.professional_id),True,,False,2,4870,1271,3.6,2026-12-04 16:43:41
+spider-982,2,"SELECT COUNT(*) AS professionals_without_treatments
+FROM Professionals AS p
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Treatments AS t
+    WHERE t.professional_id = p.professional_id
+)",select count(*) as professionals_without_treatments from professionals as p where not exists(select 1 from treatments as t where t.professional_id = p.professional_id),True,,False,2,5063,1180,3.8,2026-12-09 15:23:42
+spider-982,3,"SELECT COUNT(*) AS professionals_without_treatments
+FROM Professionals AS p
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Treatments AS t
+    WHERE t.professional_id = p.professional_id
+)",select count(*) as professionals_without_treatments from professionals as p where not exists(select 1 from treatments as t where t.professional_id = p.professional_id),True,,False,2,5063,1038,4.2,2026-12-14 18:28:35
+spider-99,1,"SELECT DISTINCT cm.Maker
+FROM   car_makers   AS cm
+JOIN   model_list   AS ml ON ml.Maker   = cm.Id
+JOIN   car_names    AS cn ON cn.Model   = ml.Model
+JOIN   cars_data    AS cd ON cd.Id      = cn.MakeId
+WHERE  cd.Year = 1970",select distinct cm.maker from car_makers as cm join model_list as ml on ml.maker = cm.id join car_names as cn on cn.model = ml.model join cars_data as cd on cd.id = cn.makeid where cd.year = 1970,True,,False,1,1494,378,4.3,
+spider-99,2,"SELECT DISTINCT cm.Maker
+FROM car_makers AS cm
+JOIN model_list   AS ml ON ml.Maker   = cm.Id
+JOIN car_names    AS cn ON cn.Model   = ml.Model
+JOIN cars_data    AS cd ON cd.Id      = cn.MakeId
+WHERE cd.Year = 1970",select distinct cm.maker from car_makers as cm join model_list as ml on ml.maker = cm.id join car_names as cn on cn.model = ml.model join cars_data as cd on cd.id = cn.makeid where cd.year = 1970,True,,False,1,1494,413,1.4,2026-12-09 15:06:34
+spider-99,3,"SELECT DISTINCT cm.Maker
+FROM car_makers      AS cm
+JOIN model_list      AS ml ON ml.Maker   = cm.Id
+JOIN car_names       AS cn ON cn.Model   = ml.Model
+JOIN cars_data       AS cd ON cd.Id      = cn.MakeId
+WHERE cd.Year = 1970",select distinct cm.maker from car_makers as cm join model_list as ml on ml.maker = cm.id join car_names as cn on cn.model = ml.model join cars_data as cd on cd.id = cn.makeid where cd.year = 1970,True,,False,1,1494,368,0.9,2026-12-14 18:26:41

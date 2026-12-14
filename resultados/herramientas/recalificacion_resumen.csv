@@ -1,0 +1,17 @@
+herramienta,ronda,consultas,modo_bird,modo_spider,con_columnas_de_mas,codigo_acierto,codigo_orden_columnas,codigo_columnas_de_mas,codigo_fallo,codigo_error
+vanna,1,80,39,41,45,39.0,2.0,4.0,30.0,5.0
+vanna,2,80,45,47,50,45.0,2.0,3.0,28.0,2.0
+vanna,3,80,45,47,49,45.0,2.0,2.0,25.0,6.0
+vanna,mayoría,80,42,44,47,,,,,
+mac-sql,1,80,55,56,58,55.0,1.0,2.0,22.0,0.0
+mac-sql,2,80,53,54,57,53.0,1.0,3.0,23.0,0.0
+mac-sql,3,80,54,55,58,54.0,1.0,3.0,22.0,0.0
+mac-sql,mayoría,80,54,55,58,,,,,
+wrenai,1,80,37,38,51,37.0,1.0,13.0,28.0,1.0
+wrenai,2,80,37,39,49,37.0,2.0,10.0,28.0,3.0
+wrenai,3,80,39,41,52,39.0,2.0,11.0,27.0,1.0
+wrenai,mayoría,80,39,41,53,,,,,
+din-sql,1,80,51,52,55,51.0,1.0,3.0,25.0,0.0
+din-sql,2,80,50,51,54,50.0,1.0,3.0,24.0,2.0
+din-sql,3,80,46,46,51,46.0,0.0,5.0,28.0,1.0
+din-sql,mayoría,80,49,50,53,,,,,
