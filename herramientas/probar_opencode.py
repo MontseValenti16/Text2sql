@@ -58,7 +58,7 @@ class Uso:
         self.llamadas = self.entrada = self.salida = 0
 
 
-def escribir_configuracion(modelo, url):
+def escribir_configuracion(modelo, url, temperatura=None):
     os.makedirs(CARPETA, exist_ok=True)
     config = {
         "$schema": "https://opencode.ai/config.json",
@@ -74,6 +74,15 @@ def escribir_configuracion(modelo, url):
         "share": "disabled",
         "autoupdate": False,
     }
+    # Si se especifica temperatura, agregarla a la configuración del modelo
+    if temperatura is not None:
+        # Asegurarse de que la entrada del modelo exista
+        if modelo not in config["provider"][PROVEEDOR]["models"]:
+            config["provider"][PROVEEDOR]["models"][modelo] = {}
+        # Indicador de que el modelo admite temperatura
+        config["provider"][PROVEEDOR]["models"][modelo]["temperature"] = True
+        # Configuración del agente con temperatura
+        config["agent"] = {"build": {"temperature": temperatura}}
     ruta = os.path.join(CARPETA, "opencode.json")
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2, ensure_ascii=False)
@@ -108,12 +117,21 @@ def leer_eventos(salida, uso):
 def main():
     p = argparse.ArgumentParser()
     comun.agregar_opciones(p)
+    p.add_argument("--temperatura", type=float, help="Fija la temperatura del modelo (e.g., 0)")
     args = p.parse_args()
+    global CARPETA
+    if args.temperatura is not None:
+        suffix = f"{args.temperatura:g}"
+        herramienta_nombre = f"opencode_t{suffix}"
+        CARPETA = os.path.join(comun.RAIZ, "data", herramienta_nombre)
+    else:
+        herramienta_nombre = "opencode"
+        CARPETA = os.path.join(comun.RAIZ, "data", "opencode")
     clave, modelo, url = comun.configuracion()
     ejecutable = shutil.which("opencode")
     if not ejecutable:
         sys.exit("No se encontró opencode. Instálalo con: npm install -g opencode-ai")
-    ruta_config = escribir_configuracion(modelo, url)
+    ruta_config = escribir_configuracion(modelo, url, temperatura=args.temperatura)
     entorno = {**os.environ, VARIABLE_CLAVE: clave, "OPENCODE_CONFIG": ruta_config}
     uso = Uso()
     esquemas = {}
@@ -140,7 +158,7 @@ def main():
         raise RuntimeError(detalle[:300] or f"opencode terminó con código {proceso.returncode} sin respuesta")
 
     generar.uso = uso
-    comun.probar("opencode", generar, args.grupos, preparar, maximo=args.max,
+    comun.probar(herramienta_nombre, generar, args.grupos, preparar, maximo=args.max,
                  repetir=args.repetir, ids=args.ids, ronda=args.ronda)
 
 
