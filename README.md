@@ -428,6 +428,29 @@ El acierto final de cada consulta es por mayoría de rondas. Guarda
 `recalificacion_resumen.csv` (aciertos por herramienta, ronda y modo). Como comprobación,
 avisa si el acierto estricto de alguna corrida no coincide con el que dio la prueba.
 
+### Promedio, desviación estándar y pruebas estadísticas
+
+```bash
+python herramientas/estadisticas.py
+```
+
+Lee `recalificacion.csv` (hay que correr antes `recalificar.py`) y, sin llamar al LLM:
+
+- **Por ronda:** aciertos de cada herramienta en cada ronda, su **promedio** y su
+  **desviación estándar** entre rondas, en los tres modos (`estadisticas_rondas.csv`).
+- **Por grupo:** lo mismo para G1 a G8 (`estadisticas_grupos.csv`).
+- **Pruebas entre cada par de herramientas** (`estadisticas_pruebas.csv`):
+  - t de Welch sobre los aciertos por ronda: ¿la diferencia es mayor que la variación del
+    modelo entre rondas, en estas mismas consultas?
+  - t pareada y Wilcoxon pareado sobre las 80 consultas, con la fracción de rondas que
+    acierta cada herramienta en cada consulta: ¿la diferencia se mantendría con otras
+    consultas parecidas?
+  - Las dos con corrección de Holm por el número de pares.
+- **Gráficas** en `resultados/herramientas/graficas/`: aciertos con barras de desviación
+  estándar (total y por grupo), y costo y tiempo por consulta.
+
+Funciona con cualquier número de rondas.
+
 ## Datos y créditos
 
 - Spider: Yu et al. (2018), https://yale-lily.github.io/spider ·

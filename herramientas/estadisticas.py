@@ -1,0 +1,228 @@
+"""Promedio, desviación estándar y pruebas estadísticas de las rondas, con gráficas.
+
+Lee resultados/herramientas/recalificacion.csv (una fila por herramienta, consulta y ronda,
+con los tres modos de recalificar.py) y los <herramienta>_ejecuciones.csv (tokens y tiempo).
+No llama al LLM ni vuelve a ejecutar SQL. Funciona con cualquier número de rondas.
+
+Qué calcula, en cada modo (modo_bird, modo_spider, con_columnas_de_mas):
+
+  Por ronda      aciertos de cada herramienta en cada ronda (de 80), su promedio y su
+                 desviación estándar muestral entre rondas.
+  Por grupo      lo mismo para G1 a G8 (de 10 consultas cada uno).
+  Pruebas        para cada par de herramientas:
+                   - t de Welch sobre los aciertos por ronda (pocas muestras: una por ronda);
+                   - t pareada y Wilcoxon pareado sobre las 80 consultas, usando la fracción
+                     de rondas que acierta cada herramienta en cada consulta (por ejemplo 3/4);
+                 con corrección de Holm para el número de pares.
+
+Guarda:
+  resultados/herramientas/estadisticas_rondas.csv
+  resultados/herramientas/estadisticas_grupos.csv
+  resultados/herramientas/estadisticas_pruebas.csv
+  resultados/herramientas/graficas/*.png
+
+Uso:
+  python herramientas/estadisticas.py
+"""
+
+import itertools
+import os
+import sys
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from scipy import stats  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import comun  # noqa: E402
+
+DIR = os.path.join("resultados", "herramientas")
+DIR_GRAFICAS = os.path.join(DIR, "graficas")
+HERRAMIENTAS = ["mac-sql", "din-sql", "opencode", "opencode_t0", "vanna", "wrenai"]
+NOMBRES = {"mac-sql": "MAC-SQL", "din-sql": "DIN-SQL", "opencode": "opencode",
+           "opencode_t0": "opencode (t=0)", "vanna": "Vanna", "wrenai": "WrenAI"}
+MODOS = ["modo_bird", "modo_spider", "con_columnas_de_mas"]
+GRUPOS = [f"G{i}" for i in range(1, 9)]
+COLOR = "#4C72B0"
+
+
+def holm(p):
+    """Corrección de Holm-Bonferroni. Devuelve los p ajustados en el mismo orden."""
+    p = np.asarray(p, dtype=float)
+    orden = np.argsort(p)
+    m = len(p)
+    ajustados = np.empty(m)
+    acumulado = 0.0
+    for rango, i in enumerate(orden):
+        acumulado = max(acumulado, min(1.0, (m - rango) * p[i]))
+        ajustados[i] = acumulado
+    return ajustados
+
+
+def por_ronda(df):
+    filas = []
+    for herramienta, modo in itertools.product(HERRAMIENTAS, MODOS):
+        d = df[df.herramienta == herramienta]
+        aciertos = d.groupby("ronda")[modo].sum().sort_index()
+        fila = {"herramienta": herramienta, "modo": modo, "rondas": len(aciertos),
+                "promedio": aciertos.mean(), "desviacion": aciertos.std(ddof=1),
+                "minimo": aciertos.min(), "maximo": aciertos.max()}
+        fila.update({f"ronda_{r}": int(v) for r, v in aciertos.items()})
+        filas.append(fila)
+    return pd.DataFrame(filas)
+
+
+def por_grupo(df):
+    filas = []
+    for herramienta in HERRAMIENTAS:
+        d = df[df.herramienta == herramienta]
+        for modo in MODOS:
+            aciertos = d.groupby(["grupo", "ronda"])[modo].sum().unstack("ronda")
+            for grupo in GRUPOS:
+                fila = aciertos.loc[grupo]
+                filas.append({"herramienta": herramienta, "modo": modo, "grupo": grupo,
+                              "consultas": int(d[d.ronda == d.ronda.min()].grupo.eq(grupo).sum()),
+                              "promedio": fila.mean(), "desviacion": fila.std(ddof=1)})
+    return pd.DataFrame(filas)
+
+
+def pruebas(df):
+    filas = []
+    for modo in MODOS:
+        # fracción de rondas acertadas por consulta (filas: id, columnas: herramienta)
+        fraccion = df.groupby(["id", "herramienta"])[modo].mean().unstack("herramienta")
+        totales = df.groupby(["herramienta", "ronda"])[modo].sum()
+        bloque = []
+        for a, b in itertools.combinations(HERRAMIENTAS, 2):
+            pares = fraccion[[a, b]].dropna()  # empareja por id de consulta
+            ra, rb = totales[a].values, totales[b].values
+            p_welch = stats.ttest_ind(ra, rb, equal_var=False).pvalue
+            if np.allclose(pares[a], pares[b]):
+                p_par = p_wil = 1.0
+            else:
+                p_par = stats.ttest_rel(pares[a], pares[b]).pvalue
+                p_wil = stats.wilcoxon(pares[a], pares[b], zero_method="zsplit").pvalue
+            bloque.append({"herramienta_a": a, "herramienta_b": b, "modo": modo,
+                           "consultas": len(pares),
+                           "diferencia_promedio": ra.mean() - rb.mean(),
+                           "consultas_mejor_a": int((pares[a] > pares[b]).sum()),
+                           "consultas_mejor_b": int((pares[b] > pares[a]).sum()),
+                           "p_welch": p_welch, "p_pareado": p_par, "p_wilcoxon": p_wil})
+        bloque = pd.DataFrame(bloque)
+        for col in ["p_welch", "p_pareado", "p_wilcoxon"]:
+            bloque[f"{col}_holm"] = holm(bloque[col].fillna(1.0))
+        filas.append(bloque)
+    return pd.concat(filas, ignore_index=True)
+
+
+def costo_y_tiempo():
+    filas = []
+    for herramienta in HERRAMIENTAS:
+        ruta = os.path.join(DIR, f"{herramienta}_ejecuciones.csv")
+        e = comun.leer_resultados(ruta)
+        costo = (e.tokens_entrada.fillna(0) * comun.PRECIO_ENTRADA
+                 + e.tokens_salida.fillna(0) * comun.PRECIO_SALIDA) / 1e6
+        filas.append({"herramienta": herramienta, "costo_medio": costo.mean(),
+                      "segundos_mediana": e.segundos.median()})
+    return pd.DataFrame(filas)
+
+
+def estilo(ax):
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", color="#dddddd", linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def graficas(rondas, grupos, ct):
+    os.makedirs(DIR_GRAFICAS, exist_ok=True)
+    r = rondas[rondas.modo == "modo_bird"].set_index("herramienta").loc[HERRAMIENTAS]
+    n = int(r.rondas.iloc[0])
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    x = np.arange(len(HERRAMIENTAS))
+    ax.bar(x, r.promedio, yerr=r.desviacion, capsize=5, color=COLOR, width=0.6)
+    ax.set_xticks(x, [NOMBRES[h] for h in HERRAMIENTAS])
+    ax.set_ylabel("Aciertos (de 80)")
+    ax.set_ylim(0, 80)
+    ax.set_title(f"Aciertos en modo BIRD: promedio de {n} rondas ± desviación estándar")
+    estilo(ax)
+    fig.tight_layout()
+    fig.savefig(os.path.join(DIR_GRAFICAS, "aciertos_modo_bird.png"), dpi=150)
+    plt.close(fig)
+
+    g = grupos[grupos.modo == "modo_bird"]
+    fig, ax = plt.subplots(figsize=(11, 4.5))
+    ancho = 0.8 / len(HERRAMIENTAS)
+    colores = plt.cm.tab10.colors
+    for i, h in enumerate(HERRAMIENTAS):
+        d = g[g.herramienta == h].set_index("grupo").loc[GRUPOS]
+        ax.bar(np.arange(len(GRUPOS)) + (i - (len(HERRAMIENTAS) - 1) / 2) * ancho,
+               d.promedio, ancho, yerr=d.desviacion, capsize=2, label=NOMBRES[h],
+               color=colores[i])
+    ax.set_xticks(np.arange(len(GRUPOS)), GRUPOS)
+    ax.set_ylabel("Aciertos (de 10)")
+    ax.set_ylim(0, 10)
+    ax.set_title(f"Aciertos por grupo en modo BIRD: promedio de {n} rondas ± desviación estándar")
+    ax.legend(ncol=6, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.08), frameon=False)
+    estilo(ax)
+    fig.tight_layout()
+    fig.savefig(os.path.join(DIR_GRAFICAS, "aciertos_por_grupo_modo_bird.png"), dpi=150)
+    plt.close(fig)
+
+    c = ct.set_index("herramienta").loc[HERRAMIENTAS]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4))
+    a1.bar(x, c.costo_medio * 1000, color=COLOR, width=0.6)
+    a1.set_ylabel("Costo medio por consulta (USD × 1000)")
+    a1.set_title("Costo")
+    a2.bar(x, c.segundos_mediana, color=COLOR, width=0.6)
+    a2.set_ylabel("Mediana del tiempo por consulta (s)")
+    a2.set_title("Tiempo")
+    for ax in (a1, a2):
+        ax.set_xticks(x, [NOMBRES[h] for h in HERRAMIENTAS], rotation=20)
+        estilo(ax)
+    fig.tight_layout()
+    fig.savefig(os.path.join(DIR_GRAFICAS, "costo_y_tiempo.png"), dpi=150)
+    plt.close(fig)
+
+
+def main():
+    df = pd.read_csv(os.path.join(DIR, "recalificacion.csv"))
+    df["id"] = df["id"].astype(str)
+    faltan = [h for h in HERRAMIENTAS if h not in set(df.herramienta)]
+    if faltan:
+        sys.exit(f"Faltan en recalificacion.csv: {faltan}. Corre antes recalificar.py.")
+
+    rondas = por_ronda(df)
+    grupos = por_grupo(df)
+    pr = pruebas(df)
+    ct = costo_y_tiempo()
+
+    rondas.to_csv(os.path.join(DIR, "estadisticas_rondas.csv"), index=False)
+    grupos.to_csv(os.path.join(DIR, "estadisticas_grupos.csv"), index=False)
+    pr.to_csv(os.path.join(DIR, "estadisticas_pruebas.csv"), index=False)
+    graficas(rondas, grupos, ct)
+
+    r = rondas[rondas.modo == "modo_bird"].set_index("herramienta").loc[HERRAMIENTAS]
+    columnas = [c for c in r.columns if c.startswith("ronda_")]
+    print(f"Modo BIRD, {int(r.rondas.iloc[0])} rondas (de 80):")
+    for h, f in r.iterrows():
+        por = " ".join(f"{int(f[c]):>3}" for c in columnas)
+        print(f"  {NOMBRES[h]:<15} {por}   promedio {f.promedio:5.2f} ± {f.desviacion:4.2f}")
+
+    p = pr[pr.modo == "modo_bird"]
+    print("\nPares con diferencia significativa (t pareada sobre las 80 consultas, Holm < 0.05):")
+    sig = p[p.p_pareado_holm < 0.05]
+    for _, f in sig.iterrows():
+        print(f"  {NOMBRES[f.herramienta_a]} vs {NOMBRES[f.herramienta_b]}: "
+              f"{f.diferencia_promedio:+.2f} aciertos, p = {f.p_pareado_holm:.4f}")
+    if sig.empty:
+        print("  ninguno")
+    print(f"\nResultados en {DIR}/estadisticas_*.csv y gráficas en {DIR_GRAFICAS}/")
+
+
+if __name__ == "__main__":
+    main()
