@@ -1,0 +1,681 @@
+herramienta,modelo,grupo,benchmark,id,db_id,nivel,pregunta,sql_correcto,sql_generado,acierto,error,sin_respuesta_llm,llamadas_llm,tokens_entrada,tokens_salida,segundos,rondas,aciertos_rondas,segundos_iqr,versiones_sql,versiones_sql_texto
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,bird,bird-1080,european_football_2,moderate,"Among the players whose preferred foot was the left foot when attacking, how many of them would remain in his position when the team attacked?",SELECT COUNT(player_api_id) FROM Player_Attributes WHERE preferred_foot = 'left' AND attacking_work_rate = 'low',"SELECT COUNT(*) AS left_foot_low_work_rate_players
+FROM Player_Attributes
+WHERE preferred_foot = 'left'
+  AND attacking_work_rate = 'low'",True,,False,2.0,9420.0,1130.0,44.9,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,bird,bird-240,toxicology,challenging,"List all the elements of the toxicology of the molecule ""TR004"".",SELECT DISTINCT T.element FROM atom AS T WHERE T.molecule_id = 'TR004',"SELECT DISTINCT element
+FROM atom
+WHERE molecule_id = 'TR004'",True,,False,1.0,558.0,187.0,3.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,bird,bird-356,card_games,simple,How many cards have infinite power?,SELECT COUNT(*) FROM cards WHERE power = '*',"SELECT COUNT(*) AS infinite_power_card_count
+FROM cards
+WHERE power = '*'",True,,False,2.0,5188.0,485.0,1.0,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,bird,bird-422,card_games,simple,What is the language of the card with the multiverse number 149934?,SELECT language FROM foreign_data WHERE multiverseid = 149934,"-- language of the card with multiverse number 149934
+SELECT language
+FROM foreign_data
+WHERE multiverseid = 149934",True,,False,3.0,9391.0,1174.0,17.3,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,bird,bird-572,codebase_community,moderate,How many views did the post titled 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer' get?,SELECT ViewCount FROM posts WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer',"SELECT ViewCount
+FROM posts
+WHERE Title = 'Integration of Weka and/or RapidMiner into Informatica PowerCenter/Developer'",True,,False,2.0,3836.0,693.0,18.7,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,spider,spider-1008,singer,medium,Show the name of singers whose birth year is either 1948 or 1949?,SELECT Name FROM singer WHERE Birth_Year  =  1948 OR Birth_Year  =  1949,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)",True,,False,1.0,671.0,107.0,3.2,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,spider,spider-119,car_1,hard,What is the smallest weight of the car produced with 8 cylinders on 1974 ?,SELECT Weight FROM CARS_DATA WHERE Cylinders  =  4 AND YEAR  =  1974 ORDER BY Weight ASC LIMIT 1;,"SELECT MIN(Weight) AS SmallestWeight
+FROM cars_data
+WHERE Cylinders = 8
+  AND Year = 1974
+  AND Weight IS NOT NULL",False,,False,1.0,815.0,273.0,3.5,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,spider,spider-325,cre_Doc_Template_Mgt,easy,How many templates have template type code CV?,"SELECT count(*) FROM Templates WHERE template_type_code  =  ""CV""","SELECT COUNT(*) AS Template_Count
+FROM Templates
+WHERE Template_Type_Code = 'CV'",True,,False,1.0,709.0,97.0,3.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,spider,spider-812,world_1,easy,What are the cities whose population is between 160000 and 900000?,SELECT name FROM city WHERE Population BETWEEN 160000 AND 900000,"SELECT Name
+FROM city
+WHERE Population BETWEEN 160000 AND 900000",True,,False,1.0,1097.0,127.0,3.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G1,spider,spider-818,world_1,extra,What is the total number of countries where Spanish is spoken by the largest percentage of people?,"SELECT count(*) ,   max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  ""Spanish"" GROUP BY CountryCode","SELECT COUNT(DISTINCT cl.CountryCode) AS total_countries
+FROM countrylanguage cl
+JOIN (
+    SELECT CountryCode, MAX(Percentage) AS max_pct
+    FROM countrylanguage
+    GROUP BY CountryCode
+) m ON cl.CountryCode = m.CountryCode
+WHERE cl.Language = 'Spanish'
+  AND cl.Percentage = m.max_pct",False,,False,1.0,1099.0,309.0,0.5,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,bird,bird-230,toxicology,challenging,What are the elements of the toxicology and label of molecule TR060?,"SELECT DISTINCT T1.element, T2.label FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.molecule_id = 'TR060'","SELECT a.element, m.label
+FROM atom AS a
+JOIN molecule AS m ON a.molecule_id = m.molecule_id
+WHERE a.molecule_id = 'TR060'",True,,False,1.0,559.0,288.0,0.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,bird,bird-576,codebase_community,simple,Name the user that commented 'thank you user93!',SELECT T1.DisplayName FROM users AS T1 INNER JOIN comments AS T2 ON T1.Id = T2.UserId WHERE T2.Text = 'thank you user93!',"SELECT u.DisplayName
+FROM comments AS c
+JOIN users AS u ON c.UserId = u.Id
+WHERE c.Text = 'thank you user93!'",True,,False,2.0,3767.0,1113.0,2.0,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,bird,bird-634,codebase_community,challenging,"Among posts by Harvey Motulsky and Noah Snyder, which one has higher popularity?",SELECT T1.DisplayName FROM users AS T1 INNER JOIN postHistory AS T2 ON T1.Id = T2.UserId INNER JOIN posts AS T3 ON T2.PostId = T3.Id WHERE T1.DisplayName = 'Harvey Motulsky' OR T1.DisplayName = 'Noah Snyder' GROUP BY T1.DisplayName ORDER BY SUM(T3.ViewCount) DESC LIMIT 1,"SELECT u.DisplayName,
+       SUM(p.ViewCount) AS TotalViewCount
+FROM   users u
+JOIN   posts p ON p.OwnerUserId = u.Id
+WHERE  u.DisplayName IN ('Harvey Motulsky', 'Noah Snyder')
+GROUP BY u.DisplayName
+ORDER BY TotalViewCount DESC
+LIMIT 1",False,,False,2.0,3772.0,1020.0,2.0,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,bird,bird-728,superhero,moderate,"Rank superheroes from Marvel Comics by their eye color popularity, starting with the most common color.","SELECT colour.colour AS EyeColor, COUNT(superhero.id) AS Count, RANK() OVER (ORDER BY COUNT(superhero.id) DESC) AS PopularityRank FROM superhero INNER JOIN colour ON superhero.eye_colour_id = colour.id INNER JOIN publisher ON superhero.publisher_id = publisher.id WHERE publisher.publisher_name = 'Marvel Comics' GROUP BY colour.colour","SELECT 
+    c.colour AS eye_colour,
+    COUNT(s.id) AS superhero_count,
+    DENSE_RANK() OVER (ORDER BY COUNT(s.id) DESC) AS rank
+FROM superhero AS s
+JOIN colour   AS c ON s.eye_colour_id = c.id
+JOIN publisher AS p ON s.publisher_id = p.id
+WHERE p.publisher_name = 'Marvel Comics'
+GROUP BY c.colour
+ORDER BY superhero_count DESC",False,,False,2.0,2955.0,1085.0,4.6,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,bird,bird-906,formula_1,moderate,Which was Lewis Hamilton first race? What was his points recorded for his first race event?,"SELECT T1.name, T2.points FROM races AS T1 INNER JOIN driverStandings AS T2 ON T2.raceId = T1.raceId INNER JOIN drivers AS T3 ON T3.driverId = T2.driverId WHERE T3.forename = 'Lewis' AND T3.surname = 'Hamilton' ORDER BY T1.year ASC LIMIT 1","SELECT 
+    r.name   AS race_name,
+    res.points
+FROM results AS res
+JOIN drivers  AS d ON res.driverId = d.driverId
+JOIN races    AS r ON res.raceId = r.raceId
+WHERE d.forename = 'Lewis' 
+  AND d.surname  = 'Hamilton'
+ORDER BY r.year ASC, r.round ASC
+LIMIT 1",False,,False,2.0,5383.0,1350.0,6.6,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,spider,spider-123,car_1,medium,What are the countries having at least one car maker? List name and id.,"SELECT T1.CountryName ,  T1.CountryId FROM COUNTRIES AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.CountryId HAVING count(*)  >=  1;","SELECT 
+    c.CountryName,
+    c.CountryId
+FROM 
+    countries AS c
+JOIN 
+    car_makers AS m
+    ON m.Country = c.CountryId
+GROUP BY 
+    c.CountryId,
+    c.CountryName",True,,False,1.0,813.0,217.0,0.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,spider,spider-311,cre_Doc_Template_Mgt,extra,What is the id and type code for the template used by the most documents?,"SELECT T1.template_id ,  T2.Template_Type_Code FROM Documents AS T1 JOIN Templates AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_id ORDER BY count(*) DESC LIMIT 1","SELECT d.Template_ID,
+       t.Template_Type_Code
+FROM Documents d
+JOIN Templates t
+  ON d.Template_ID = t.Template_ID
+GROUP BY d.Template_ID, t.Template_Type_Code
+ORDER BY COUNT(*) DESC
+LIMIT 1",False,,False,1.0,716.0,240.0,0.4,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,spider,spider-343,cre_Doc_Template_Mgt,extra,Which template type code is used by most number of documents?,SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1,"SELECT t.Template_Type_Code
+FROM Documents d
+JOIN Templates t ON d.Template_ID = t.Template_ID
+GROUP BY t.Template_Type_Code
+ORDER BY COUNT(*) DESC
+LIMIT 1",True,,False,1.0,712.0,262.0,0.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,spider,spider-659,poker_player,easy,What are the names of poker players?,SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID,"SELECT DISTINCT people.Name
+FROM people
+JOIN poker_player ON people.People_ID = poker_player.People_ID",True,,False,1.0,704.0,150.0,3.3,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G2,spider,spider-890,network_1,hard,Show the names of all of the high schooler Kyle's friends.,"SELECT T3.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id JOIN Highschooler AS T3 ON T1.friend_id  =  T3.id WHERE T2.name  =  ""Kyle""","SELECT h2.name
+FROM Highschooler AS h1
+JOIN Friend AS f ON h1.ID = f.student_id
+JOIN Highschooler AS h2 ON f.friend_id = h2.ID
+WHERE h1.name = 'Kyle'",True,,False,1.0,492.0,235.0,3.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-1464,student_club,challenging,Write the full names of students who received funds on the date of 9/9/2019 and include the amount received.,"SELECT DISTINCT T3.first_name, T3.last_name, T4.amount FROM event AS T1 INNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event INNER JOIN member AS T3 ON T3.member_id = T2.link_to_member INNER JOIN income AS T4 ON T4.link_to_member = T3.member_id WHERE T4.date_received = '2019-09-09'","SELECT 
+    m.first_name || ' ' || m.last_name AS full_name,
+    i.amount
+FROM income AS i
+JOIN member AS m
+    ON i.link_to_member = m.member_id
+WHERE i.date_received = '2019-09-09'",False,,False,2.0,3912.0,1635.0,5.6,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-159,financial,simple,List all the withdrawals in cash transactions that the client with the id 3356 makes.,SELECT T4.trans_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN trans AS T4 ON T3.account_id = T4.account_id WHERE T1.client_id = 3356 AND T4.operation = 'VYBER',"SELECT t.trans_id,
+       t.date,
+       t.amount,
+       t.balance
+FROM   client c
+JOIN   disp d   ON d.client_id = c.client_id
+JOIN   account a ON a.account_id = d.account_id
+JOIN   trans t   ON t.account_id = a.account_id
+WHERE  c.client_id = 3356
+  AND  t.operation = 'VYBER'",False,,False,2.0,3944.0,1211.0,11.5,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-189,financial,moderate,Name the account numbers of female clients who are oldest and have lowest average salary?,"SELECT T3.account_id FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN account AS T3 ON T2.district_id = T3.district_id INNER JOIN disp AS T4 ON T1.client_id = T4.client_id AND T4.account_id = T3.account_id  WHERE T1.gender = 'F' ORDER BY T1.birth_date ASC, T2.A11 ASC LIMIT 1","-- script: sql
+/*  Account numbers of female clients who are the oldest
+    and whose district has the lowest average salary (A11)   */
+SELECT DISTINCT a.account_id
+FROM client   AS c
+JOIN disp     AS dp ON dp.client_id   = c.client_id
+JOIN account  AS a  ON a.account_id   = dp.account_id
+JOIN district AS d  ON d.district_id  = c.district_id
+WHERE c.gender = 'F'
+  -- oldest female client(s)
+  AND c.birth_date = (
+        SELECT MIN(c2.birth_date)
+        FROM client c2
+        WHERE c2.gender = 'F'
+          AND c2.birth_date IS NOT NULL
+      )
+  -- district with the lowest average salary (A11)
+  AND d.A11 = (
+        SELECT MIN(d2.A11)
+        FROM district d2
+        WHERE d2.A11 IS NOT NULL
+      )",False,,False,5.0,8495.0,4284.0,10.1,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-732,superhero,moderate,Which publisher published the slowest superhero?,SELECT T2.publisher_name FROM superhero AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id INNER JOIN hero_attribute AS T3 ON T1.id = T3.hero_id INNER JOIN attribute AS T4 ON T3.attribute_id = T4.id WHERE T4.attribute_name = 'Speed' ORDER BY T3.attribute_value LIMIT 1,"SELECT DISTINCT p.publisher_name
+FROM publisher p
+JOIN superhero s          ON s.publisher_id = p.id
+JOIN hero_attribute ha    ON ha.hero_id = s.id
+JOIN attribute a          ON a.id = ha.attribute_id
+WHERE a.attribute_name = 'Speed'
+  AND ha.attribute_value = (
+        SELECT MIN(ha2.attribute_value)
+        FROM hero_attribute ha2
+        JOIN attribute a2 ON a2.id = ha2.attribute_id
+        WHERE a2.attribute_name = 'Speed'
+      )",True,,False,2.0,2882.0,1014.0,1.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-740,superhero,moderate,How many female superheroes have a strength value of 100?,SELECT COUNT(T1.id) FROM superhero AS T1 INNER JOIN hero_attribute AS T2 ON T1.id = T2.hero_id INNER JOIN attribute AS T3 ON T2.attribute_id = T3.id INNER JOIN gender AS T4 ON T1.gender_id = T4.id WHERE T3.attribute_name = 'Strength' AND T2.attribute_value = 100 AND T4.gender = 'Female',"SELECT COUNT(*) AS female_strength_100_count
+FROM superhero AS s
+JOIN gender AS g ON s.gender_id = g.id
+JOIN hero_attribute AS ha ON ha.hero_id = s.id
+JOIN attribute AS a ON ha.attribute_id = a.id
+WHERE g.gender = 'Female'
+  AND a.attribute_name = 'Strength'
+  AND ha.attribute_value = 100",True,,False,2.0,2966.0,956.0,1.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-769,superhero,challenging,Which superhero has the most durability published by Dark Horse Comics?,SELECT T1.superhero_name FROM superhero AS T1 INNER JOIN hero_attribute AS T2 ON T1.id = T2.hero_id INNER JOIN attribute AS T3 ON T3.id = T2.attribute_id INNER JOIN publisher AS T4 ON T4.id = T1.publisher_id WHERE T4.publisher_name = 'Dark Horse Comics' AND T3.attribute_name = 'Durability' ORDER BY T2.attribute_value DESC LIMIT 1,"-- SQLite
+WITH max_durability AS (
+    SELECT MAX(ha.attribute_value) AS max_val
+    FROM superhero s
+    JOIN publisher p      ON s.publisher_id = p.id
+    JOIN hero_attribute ha ON ha.hero_id = s.id
+    JOIN attribute a      ON ha.attribute_id = a.id
+    WHERE p.publisher_name = 'Dark Horse Comics'
+      AND a.attribute_name = 'Durability'   -- correct case
+)
+SELECT s.superhero_name
+FROM superhero s
+JOIN publisher p      ON s.publisher_id = p.id
+JOIN hero_attribute ha ON ha.hero_id = s.id
+JOIN attribute a      ON ha.attribute_id = a.id
+JOIN max_durability md ON ha.attribute_value = md.max_val
+WHERE p.publisher_name = 'Dark Horse Comics'
+  AND a.attribute_name = 'Durability'",True,,False,3.0,4098.0,1699.0,2.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,bird,bird-825,superhero,moderate,Identify the gender of the superhero who has the ability of Phoenix Force.,SELECT T4.gender FROM superhero AS T1 INNER JOIN hero_power AS T2 ON T1.id = T2.hero_id INNER JOIN superpower AS T3 ON T2.power_id = T3.id INNER JOIN gender AS T4 ON T1.gender_id = T4.id WHERE T3.power_name = 'Phoenix Force',"-- Identify the gender of the superhero who has the ability of Phoenix Force.
+SELECT DISTINCT g.gender
+FROM superhero AS s
+JOIN hero_power AS hp   ON hp.hero_id = s.id
+JOIN superpower AS sp   ON sp.id = hp.power_id
+JOIN gender AS g        ON g.id = s.gender_id
+WHERE sp.power_name = 'Phoenix Force'   -- use the exact power name
+  AND g.gender IS NOT NULL;             -- exclude possible NULL values",True,,False,3.0,4020.0,1565.0,2.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,spider,spider-151,car_1,extra,Which distinctive models are produced by maker with the full name General Motors or weighing more than 3500?,SELECT DISTINCT T2.Model FROM CAR_NAMES AS T1 JOIN MODEL_LIST AS T2 ON T1.Model  =  T2.Model JOIN CAR_MAKERS AS T3 ON T2.Maker  =  T3.Id JOIN CARS_DATA AS T4 ON T1.MakeId  =  T4.Id WHERE T3.FullName  =  'General Motors' OR T4.weight  >  3500;,"SELECT DISTINCT ml.Model
+FROM model_list AS ml
+JOIN car_makers AS cm   ON ml.Maker = cm.Id
+JOIN car_names  AS cn   ON cn.Model = ml.Model
+JOIN cars_data  AS cd   ON cd.Id = cn.MakeId
+WHERE cm.FullName = 'General Motors' 
+   OR cd.Weight > 3500",True,,False,1.0,818.0,391.0,0.6,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,spider,spider-171,car_1,extra,Which models are lighter than 3500 but not built by the 'Ford Motor Company'?,SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.Model  =  T2.Model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.Id JOIN CAR_MAKERS AS T4 ON T1.Maker  =  T4.Id WHERE T3.weight  <  3500 AND T4.FullName != 'Ford Motor Company';,"SELECT DISTINCT cn.Model
+FROM car_names AS cn
+JOIN cars_data AS cd      ON cn.MakeId = cd.Id
+JOIN model_list AS ml    ON cn.Model = ml.Model
+JOIN car_makers AS cm    ON ml.Maker = cm.Id
+WHERE cd.Weight < 3500
+  AND cm.FullName <> 'Ford Motor Company'
+  AND cd.Weight IS NOT NULL",True,,False,1.0,816.0,525.0,0.8,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G3,spider,spider-99,car_1,extra,Find the name of the makers that produced some cars in the year of 1970?,SELECT DISTINCT T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker JOIN CAR_NAMES AS T3 ON T2.model  =  T3.model JOIN CARS_DATA AS T4 ON T3.MakeId  =  T4.id WHERE T4.year  =  '1970';,"SELECT DISTINCT cm.Maker
+FROM cars_data cd
+JOIN car_names cn      ON cd.Id = cn.MakeId
+JOIN model_list ml     ON cn.Model = ml.Model
+JOIN car_makers cm     ON ml.Maker = cm.Id
+WHERE cd.Year = 1970",True,,False,1.0,815.0,405.0,0.8,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-1094,european_football_2,challenging,How much higher in percentage is Ariel Borysiuk's overall rating than that of Paulin Puel?,SELECT (SUM(CASE WHEN t1.player_name = 'Ariel Borysiuk' THEN t2.overall_rating ELSE 0 END) * 1.0 - SUM(CASE WHEN t1.player_name = 'Paulin Puel' THEN t2.overall_rating ELSE 0 END)) * 100 / SUM(CASE WHEN t1.player_name = 'Paulin Puel' THEN t2.overall_rating ELSE 0 END) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id,"SELECT 
+    ((a.overall_rating - p.overall_rating) * 100.0 / p.overall_rating) AS rating_difference_percentage
+FROM
+    (SELECT pa.overall_rating
+     FROM Player_Attributes pa
+     JOIN Player pl ON pa.player_api_id = pl.player_api_id
+     WHERE pl.player_name = 'Ariel Borysiuk'
+     ORDER BY pa.date DESC
+     LIMIT 1) a,
+    (SELECT pa.overall_rating
+     FROM Player_Attributes pa
+     JOIN Player pl ON pa.player_api_id = pl.player_api_id
+     WHERE pl.player_name = 'Paulin Puel'
+     ORDER BY pa.date DESC
+     LIMIT 1) p",False,,False,2.0,9426.0,1821.0,3.0,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-11,california_schools,simple,Please list the codes of the schools with a total enrollment of over 500.,SELECT T2.CDSCode FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.`Enrollment (K-12)` + T2.`Enrollment (Ages 5-17)` > 500,"SELECT ""CDSCode""
+FROM frpm
+WHERE (""Enrollment (K-12)"" + ""Enrollment (Ages 5-17)"") > 500",True,,False,2.0,4598.0,964.0,6.7,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-1435,student_club,moderate,"List the names of closed event as ""game"" that was closed from 3/15/2019 to 3/20/2020.","SELECT DISTINCT event_name FROM event WHERE type = 'Game' AND date(SUBSTR(event_date, 1, 10)) BETWEEN '2019-03-15' AND '2020-03-20' AND status = 'Closed'","SELECT event_name AS game
+FROM event
+WHERE type = 'Game'
+  AND status = 'Closed'
+  AND event_date BETWEEN '2019-03-15' AND '2020-03-20'",True,,False,2.0,3989.0,886.0,1.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-218,toxicology,challenging,What percentage of carcinogenic-type molecules does not contain fluorine?,SELECT CAST(COUNT(DISTINCT CASE WHEN T1.element <> 'f' THEN T2.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(DISTINCT T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+',"SELECT 
+    ( (total_cnt - fluorine_cnt) * 100.0 / total_cnt ) AS percentage_not_fluorine
+FROM (
+    SELECT 
+        COUNT(DISTINCT m.molecule_id) AS total_cnt,
+        COUNT(DISTINCT CASE WHEN a.element = 'f' THEN m.molecule_id END) AS fluorine_cnt
+    FROM molecule AS m
+    LEFT JOIN atom AS a
+        ON a.molecule_id = m.molecule_id
+    WHERE m.label = '+'
+) AS stats",False,,False,1.0,601.0,534.0,0.8,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-226,toxicology,moderate,What is the percentage of double bonds in the molecule TR008? Please provide your answer as a percentage with five decimal places.,"SELECT ROUND(CAST(COUNT(CASE WHEN T.bond_type = '=' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id),5) FROM bond AS T WHERE T.molecule_id = 'TR008'","SELECT 
+    ROUND(
+        (SUM(CASE WHEN bond_type = '=' THEN 1 ELSE 0 END) * 100.0) 
+        / COUNT(bond_id),
+        5
+    ) AS percent
+FROM bond
+WHERE molecule_id = 'TR008'",True,,False,1.0,604.0,251.0,0.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-465,card_games,moderate,"For the set of cards with ""Ancestor's Chosen"" in it, is there a Korean version of it?","SELECT IIF(SUM(CASE WHEN T2.language = 'Korean' AND T2.translation IS NOT NULL THEN 1 ELSE 0 END) > 0, 'YES', 'NO') FROM cards AS T1 INNER JOIN set_translations AS T2 ON T2.setCode = T1.setCode WHERE T1.name = 'Ancestor''s Chosen'","SELECT COUNT(*) AS korean_version_count
+FROM foreign_data
+WHERE name = 'Ancestor''s Chosen'
+  AND language = 'Korean'",False,,False,3.0,7880.0,1480.0,2.8,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-800,superhero,moderate,Calculate the percentage of superheroes with blue eyes.,SELECT CAST(COUNT(CASE WHEN T2.colour = 'Blue' THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.id) FROM superhero AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id,"SELECT 
+    (CAST(blue_cnt AS REAL) / total_cnt) * 100.0 AS percentage
+FROM (
+    SELECT 
+        COUNT(*) AS total_cnt
+    FROM superhero
+) AS total
+CROSS JOIN (
+    SELECT 
+        COUNT(*) AS blue_cnt
+    FROM superhero
+    JOIN colour ON superhero.eye_colour_id = colour.id
+    WHERE colour.colour = 'Blue'
+) AS blue",True,,False,2.0,2938.0,1076.0,1.8,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-829,superhero,challenging,Which publisher created more superheroes: DC or Marvel Comics? Find the difference in the number of superheroes.,SELECT SUM(CASE WHEN T2.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) - SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) FROM superhero AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id,"SELECT 
+    SUM(publisher_name = 'DC Comics') -
+    SUM(publisher_name = 'Marvel Comics') AS difference
+FROM superhero
+JOIN publisher ON superhero.publisher_id = publisher.id
+WHERE publisher_name IN ('DC Comics', 'Marvel Comics')",True,,False,2.0,2948.0,948.0,1.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-977,formula_1,simple,"From race no. 50 to 100, how many finishers have been disqualified?","SELECT SUM(IIF(time IS NOT NULL, 1, 0)) FROM results WHERE statusId = 2 AND raceID < 100 AND raceId > 50","SELECT COUNT(*) AS disqualified_finishers
+FROM results
+WHERE raceId > 50
+  AND raceId < 100
+  AND statusId = 2
+  AND time IS NOT NULL",True,,False,2.0,5160.0,1500.0,2.2,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G4,bird,bird-988,formula_1,challenging,List down top 3 German drivers who has the shortest average pit stop duration and were born between 1980-1985.,"SELECT T2.forename, T2.surname FROM pitStops AS T1 INNER JOIN drivers AS T2 on T1.driverId = T2.driverId WHERE T2.nationality = 'German' AND STRFTIME('%Y', T2.dob) BETWEEN '1980' AND '1985' GROUP BY T2.forename, T2.surname ORDER BY AVG(T1.duration) LIMIT 3","SELECT d.forename,
+       d.surname,
+       AVG(CAST(p.duration AS REAL)) AS avg_duration
+FROM drivers d
+JOIN pitStops p ON d.driverId = p.driverId
+WHERE d.nationality = 'German'
+  AND d.dob IS NOT NULL
+  AND strftime('%Y', d.dob) BETWEEN '1980' AND '1985'
+GROUP BY d.driverId
+ORDER BY avg_duration ASC
+LIMIT 3",False,,False,2.0,5230.0,1542.0,2.3,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,bird,bird-1189,thrombosis_prediction,challenging,"What number of patients with a degree of thrombosis level 2 and ANA pattern of only S, have a level of anti-Cardiolip in antibody (IgM) 20% higher than average?",SELECT COUNT(*) FROM Examination WHERE Thrombosis = 2 AND `ANA Pattern` = 'S' AND `aCL IgM` > (SELECT AVG(`aCL IgM`) * 1.2 FROM Examination WHERE Thrombosis = 2 AND `ANA Pattern` = 'S'),"SELECT COUNT(*) AS patient_count
+FROM Examination
+WHERE Thrombosis = 2
+  AND ""ANA Pattern"" = 'S'
+  AND ""aCL IgM"" > (
+        SELECT AVG(""aCL IgM"") * 1.2
+        FROM Examination
+        WHERE ""aCL IgM"" IS NOT NULL
+      )",True,,False,2.0,3350.0,1034.0,5.1,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,bird,bird-231,toxicology,challenging,Which bond type accounted for the majority of the bonds found in molecule TR010 and state whether or not this molecule is carcinogenic?,"SELECT T.bond_type FROM ( SELECT T1.bond_type, COUNT(T1.molecule_id) FROM bond AS T1  WHERE T1.molecule_id = 'TR010' GROUP BY T1.bond_type ORDER BY COUNT(T1.molecule_id) DESC LIMIT 1 ) AS T","WITH bond_counts AS (
+    SELECT 
+        bond_type,
+        COUNT(*) AS cnt
+    FROM bond
+    WHERE molecule_id = 'TR010'
+    GROUP BY bond_type
+),
+max_cnt AS (
+    SELECT MAX(cnt) AS max_cnt
+    FROM bond_counts
+)
+SELECT 
+    bc.bond_type,
+    m.label
+FROM bond_counts bc
+JOIN max_cnt mc ON bc.cnt = mc.max_cnt
+JOIN molecule m ON m.molecule_id = 'TR010'",False,,False,1.0,1096.0,483.0,0.7,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,bird,bird-462,card_games,moderate,"What's the Italian name of the set of cards with ""Ancestor's Chosen"" is in?",SELECT translation FROM set_translations WHERE setCode IN ( SELECT setCode FROM cards WHERE name = 'Ancestor''s Chosen' ) AND language = 'Italian',"SELECT st.translation
+FROM cards AS c
+JOIN set_translations AS st
+  ON c.setCode = st.setCode
+WHERE c.name = 'Ancestor''s Chosen'
+  AND st.language = 'Italian'",True,,False,2.0,4905.0,995.0,1.9,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,bird,bird-592,codebase_community,simple,How many users are awarded with more than 5 badges?,"SELECT COUNT(UserId) FROM ( SELECT UserId, COUNT(Name) AS num FROM badges GROUP BY UserId ) T WHERE T.num > 5","SELECT COUNT(*) AS UsersWithMoreThan5Badges
+FROM (
+    SELECT UserId
+    FROM badges
+    GROUP BY UserId
+    HAVING COUNT(*) > 5
+) AS sub",True,,False,2.0,3785.0,890.0,1.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,bird,bird-790,superhero,moderate,Calculate the difference between Emil Blonsky's weight and Charles Chandler's weight.,SELECT ( SELECT weight_kg FROM superhero WHERE full_name LIKE 'Emil Blonsky' ) - ( SELECT weight_kg FROM superhero WHERE full_name LIKE 'Charles Chandler' ) AS CALCULATE,"SELECT 
+    (SELECT weight_kg 
+     FROM superhero 
+     WHERE full_name = 'Emil Blonsky') 
+    -
+    (SELECT weight_kg 
+     FROM superhero 
+     WHERE full_name = 'Charles Chandler') 
+    AS weight_difference",True,,False,2.0,3013.0,962.0,2.3,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,spider,spider-774,world_1,extra,What are the African countries that have a  population less than any country in Asia?,"SELECT Name FROM country WHERE Continent  =  ""Africa""  AND population  <  (SELECT max(population) FROM country WHERE Continent  =  ""Asia"")","SELECT Name
+FROM country
+WHERE Continent = 'Africa'
+  AND Population < (
+        SELECT MIN(Population)
+        FROM country
+        WHERE Continent = 'Asia'
+      )",False,,False,1.0,1098.0,587.0,0.9,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,spider,spider-777,world_1,extra,What are the Asian countries which have a population larger than that of any country in Africa?,"SELECT Name FROM country WHERE Continent  =  ""Asia""  AND population  >  (SELECT min(population) FROM country WHERE Continent  =  ""Africa"")","SELECT Name
+FROM country
+WHERE Continent = 'Asia'
+  AND Population > (
+        SELECT MAX(Population)
+        FROM country
+        WHERE Continent = 'Africa'
+      )",False,,False,1.0,2123.0,250.0,0.4,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,spider,spider-920,dog_kennels,hard,What is the average age of the dogs who have gone through any treatments?,SELECT avg(age) FROM Dogs WHERE dog_id IN ( SELECT dog_id FROM Treatments ),"SELECT AVG(age) AS average_dog_age
+FROM Dogs
+WHERE dog_id IN (SELECT DISTINCT dog_id FROM Treatments)",True,,False,2.0,5241.0,966.0,1.6,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,spider,spider-924,dog_kennels,hard,Which dogs have not cost their owner more than 1000 for treatment ? List the dog names .,SELECT name FROM Dogs WHERE dog_id NOT IN( SELECT dog_id FROM Treatments GROUP BY dog_id HAVING sum(cost_of_treatment)  >  1000 ),"SELECT d.name
+FROM Dogs d
+LEFT JOIN Treatments t ON d.dog_id = t.dog_id
+GROUP BY d.dog_id, d.name
+HAVING COALESCE(SUM(t.cost_of_treatment), 0) <= 1000",True,,False,2.0,4960.0,1275.0,4.9,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G5,spider,spider-982,dog_kennels,extra,How many professionals did not operate any treatment on dogs?,SELECT count(*) FROM Professionals WHERE professional_id NOT IN ( SELECT professional_id FROM Treatments ),"SELECT COUNT(*) AS professionals_without_treatments
+FROM Professionals p
+LEFT JOIN Treatments t
+  ON p.professional_id = t.professional_id
+WHERE t.treatment_id IS NULL",True,,False,2.0,5186.0,1176.0,1.9,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,bird,bird-244,toxicology,moderate,Is the molecule with the most double bonds carcinogenic?,"SELECT T1.label FROM molecule AS T1 INNER JOIN ( SELECT T.molecule_id, COUNT(T.bond_type) FROM bond AS T WHERE T.bond_type = '=' GROUP BY T.molecule_id ORDER BY COUNT(T.bond_type) DESC LIMIT 1 ) AS T2 ON T1.molecule_id = T2.molecule_id","SELECT m.label
+FROM molecule m
+WHERE m.molecule_id = (
+    SELECT b.molecule_id
+    FROM bond b
+    WHERE b.bond_type = '='
+    GROUP BY b.molecule_id
+    ORDER BY COUNT(*) DESC
+    LIMIT 1
+)",True,,False,1.0,1078.0,386.0,0.7,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,bird,bird-282,toxicology,challenging,What is the ratio of Hydrogen elements in molecule ID TR006? List the ratio with its label.,"WITH SubQuery AS (SELECT DISTINCT T1.atom_id, T1.element, T1.molecule_id, T2.label FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.molecule_id = 'TR006') SELECT CAST(COUNT(CASE WHEN element = 'h' THEN atom_id ELSE NULL END) AS REAL) / (CASE WHEN COUNT(atom_id) = 0 THEN NULL ELSE COUNT(atom_id) END) AS ratio, label FROM SubQuery GROUP BY label","SELECT 
+    (SUM(CASE WHEN a.element = 'h' THEN 1 ELSE 0 END) * 1.0) / COUNT(*) AS ratio,
+    m.label
+FROM atom AS a
+JOIN molecule AS m
+  ON a.molecule_id = m.molecule_id
+WHERE a.molecule_id = 'TR006'
+GROUP BY m.label",True,,False,1.0,865.0,360.0,0.6,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,bird,bird-518,card_games,moderate,Which of the play format has the highest number of banned status? Indicate the play format and the names of all the card meet the condition.,"WITH MaxBanned AS (SELECT format, COUNT(*) AS count_banned FROM legalities WHERE status = 'Banned' GROUP BY format ORDER BY COUNT(*) DESC LIMIT 1) SELECT T2.format, T1.name FROM cards AS T1 INNER JOIN legalities AS T2 ON T2.uuid = T1.uuid INNER JOIN MaxBanned MB ON MB.format = T2.format WHERE T2.status = 'Banned'","WITH banned_counts AS (
+    SELECT format, COUNT(*) AS cnt
+    FROM legalities
+    WHERE status = 'Banned'
+    GROUP BY format
+),
+max_cnt AS (
+    SELECT MAX(cnt) AS max_cnt FROM banned_counts
+),
+top_formats AS (
+    SELECT format
+    FROM banned_counts
+    WHERE cnt = (SELECT max_cnt FROM max_cnt)
+)
+SELECT l.format,
+       c.name
+FROM legalities AS l
+JOIN cards AS c
+      ON l.uuid = c.uuid
+WHERE l.status = 'Banned'
+  AND l.format IN (SELECT format FROM top_formats)
+ORDER BY l.format, c.name",True,,False,2.0,5255.0,1246.0,2.2,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,bird,bird-528,card_games,challenging,List the names of all the cards in the set Hour of Devastation and find the formats in which these cards are legal.,"SELECT DISTINCT T2.name , CASE WHEN T1.status = 'Legal' THEN T1.format ELSE NULL END FROM legalities AS T1 INNER JOIN cards AS T2 ON T2.uuid = T1.uuid WHERE T2.setCode IN ( SELECT code FROM sets WHERE name = 'Hour of Devastation' )","SELECT c.name, l.format
+FROM cards AS c
+JOIN sets AS s ON c.setCode = s.code
+JOIN legalities AS l ON c.uuid = l.uuid
+WHERE s.name = 'Hour of Devastation'
+  AND l.status = 'Legal'",True,,False,2.0,6225.0,1000.0,2.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,bird,bird-738,superhero,simple,Which superheroes have a durability attribute value of less than 50?,SELECT superhero_name FROM superhero AS T1 WHERE EXISTS (SELECT 1 FROM hero_attribute AS T2 INNER JOIN attribute AS T3 ON T2.attribute_id = T3.id WHERE T3.attribute_name = 'Durability' AND T2.attribute_value < 50 AND T1.id = T2.hero_id),"SELECT s.superhero_name
+FROM superhero AS s
+JOIN hero_attribute AS ha ON s.id = ha.hero_id
+JOIN attribute AS a ON ha.attribute_id = a.id
+WHERE a.attribute_name = 'Durability'
+  AND ha.attribute_value < 50",True,,False,2.0,2939.0,779.0,1.2,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,spider,spider-161,car_1,easy,How many countries has more than 2 car makers ?,"SELECT COUNT(*) FROM ( SELECT T1.CountryId ,  COUNT(*) FROM COUNTRIES AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.CountryId HAVING count(*)  >  2 );","SELECT COUNT(*) AS country_count
+FROM (
+    SELECT cm.Country
+    FROM car_makers cm
+    GROUP BY cm.Country
+    HAVING COUNT(DISTINCT cm.Id) > 2
+) AS cnt",True,,False,1.0,808.0,263.0,0.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,spider,spider-914,network_1,hard,Find the average grade of all students who have some friends.,SELECT avg(grade) FROM Highschooler WHERE id IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id),"SELECT AVG(grade) AS average_grade
+FROM Highschooler
+WHERE ID IN (SELECT DISTINCT student_id FROM Friend)",True,,False,1.0,490.0,355.0,0.7,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,spider,spider-916,network_1,extra,Find the minimum grade of students who have no friends.,SELECT min(grade) FROM Highschooler WHERE id NOT IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id),"SELECT MIN(grade) AS min_grade
+FROM Highschooler
+WHERE ID NOT IN (
+    SELECT student_id FROM Friend
+    UNION
+    SELECT friend_id FROM Friend
+)",False,,False,1.0,489.0,269.0,0.5,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,spider,spider-954,dog_kennels,extra,List the names of the dogs of the rarest breed and the treatment dates of them.,"SELECT T1.name ,  T2.date_of_treatment FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id WHERE T1.breed_code  =  ( SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY count(*) ASC LIMIT 1 )","SELECT d.name,
+       t.date_of_treatment
+FROM   Dogs d
+JOIN   Treatments t
+       ON d.dog_id = t.dog_id
+WHERE  d.breed_code = (
+    SELECT breed_code
+    FROM   Dogs
+    GROUP BY breed_code
+    ORDER BY COUNT(*) ASC
+    LIMIT 1
+)",True,,False,2.0,4999.0,1104.0,1.7,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G6,spider,spider-960,dog_kennels,extra,List the last name of the owner owning the youngest dog.,SELECT T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T2.age  =  ( SELECT max(age) FROM Dogs ),"SELECT o.last_name
+FROM Dogs d
+JOIN Owners o ON d.owner_id = o.owner_id
+ORDER BY d.date_of_birth DESC
+LIMIT 1",False,,False,2.0,5496.0,1515.0,2.3,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,bird,bird-1323,student_club,moderate,List all the names of events that had an attendance of over 20 students but were not fundraisers.,SELECT T1.event_name FROM event AS T1 INNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event GROUP BY T1.event_id HAVING COUNT(T2.link_to_event) > 20 EXCEPT SELECT T1.event_name FROM event AS T1  WHERE T1.type = 'Fundraiser',"SELECT e.event_name
+FROM event AS e
+JOIN attendance AS a
+  ON a.link_to_event = e.event_id
+WHERE e.type <> 'Fundraising'
+GROUP BY e.event_id, e.event_name
+HAVING COUNT(a.link_to_member) > 20",True,,False,2.0,3977.0,926.0,1.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-239,flight_2,extra,Find all airlines that have flights from airport 'CVO' but not from 'APG'.,"SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  ""CVO"" EXCEPT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  ""APG""","SELECT DISTINCT Airline
+FROM flights
+WHERE SourceAirport = 'CVO'
+  AND Airline NOT IN (
+    SELECT Airline
+    FROM flights
+    WHERE SourceAirport = 'APG'
+)",True,,False,1.0,628.0,230.0,3.4,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-447,wta_1,hard,List the names of all winners who played in both 2013 and 2016.,SELECT winner_name FROM matches WHERE YEAR  =  2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR  =  2016,"SELECT winner_name
+FROM matches
+WHERE year IN (2013, 2016)
+GROUP BY winner_name
+HAVING COUNT(DISTINCT year) = 2",True,,False,2.0,2946.0,1175.0,6.0,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-505,battle_death,extra,"Show names, results and bulgarian commanders of the battles with no ships lost in the 'English Channel'.","SELECT name ,  RESULT ,  bulgarian_commander FROM battle EXCEPT SELECT T1.name ,  T1.result ,  T1.bulgarian_commander FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.location  =  'English Channel'","SELECT 
+    b.name,
+    b.result,
+    b.bulgarian_commander
+FROM battle AS b
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM ship AS s
+    WHERE s.lost_in_battle = b.id
+      AND s.location = 'English Channel'
+)",True,,False,1.0,889.0,307.0,3.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-549,student_transcripts_tracking,extra,Find the last name of the students who currently live in the state of North Carolina but have not registered in any degree program.,SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id  =  T2.address_id WHERE T2.state_province_county  =  'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id  =  T4.student_id,"SELECT s.last_name
+FROM Students AS s
+JOIN Addresses AS a
+  ON s.current_address_id = a.address_id
+WHERE a.state_province_county = 'North Carolina'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM Student_Enrolment AS se
+        WHERE se.student_id = s.student_id
+      )",False,,False,2.0,4461.0,1125.0,4.7,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-575,student_transcripts_tracking,extra,Find the semester when both Master students and Bachelor students got enrolled in.,SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id WHERE degree_summary_name  =  'Master' INTERSECT SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id WHERE degree_summary_name  =  'Bachelor',"SELECT s.semester_name
+FROM Student_Enrolment se
+JOIN Degree_Programs dp   ON se.degree_program_id = dp.degree_program_id
+JOIN Semesters s          ON se.semester_id = s.semester_id
+WHERE dp.degree_summary_name IN ('Master', 'Bachelor')
+GROUP BY s.semester_id, s.semester_name
+HAVING COUNT(DISTINCT dp.degree_summary_name) = 2",False,,False,2.0,4295.0,1191.0,1.7,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-635,tvshow,hard,which countries' tv channels are not playing any cartoon written by Todd Casey?,SELECT country FROM TV_Channel EXCEPT SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey',"SELECT DISTINCT tc.Country
+FROM TV_Channel AS tc
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Cartoon AS c
+    WHERE c.Channel = tc.id
+      AND c.Written_by = 'Todd Casey'
+)",False,,False,2.0,3038.0,768.0,4.3,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-744,world_1,easy,How many countries speak both English and Dutch?,"SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  ""English"" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  ""Dutch"")","SELECT COUNT(DISTINCT cl_en.CountryCode) AS countries_speaking_english_and_dutch
+FROM countrylanguage AS cl_en
+JOIN countrylanguage AS cl_nl
+  ON cl_en.CountryCode = cl_nl.CountryCode
+WHERE cl_en.Language = 'English'
+  AND cl_nl.Language = 'Dutch'",True,,False,1.0,1090.0,217.0,0.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-856,orchestra,hard,Show the record companies shared by orchestras founded before 2003 and after 2003.,SELECT Record_Company FROM orchestra WHERE Year_of_Founded  <  2003 INTERSECT SELECT Record_Company FROM orchestra WHERE Year_of_Founded  >  2003,"SELECT DISTINCT Record_Company
+FROM orchestra
+WHERE Year_of_Founded < 2003
+INTERSECT
+SELECT DISTINCT Record_Company
+FROM orchestra
+WHERE Year_of_Founded > 2003",True,,False,1.0,1002.0,337.0,3.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G7,spider,spider-918,dog_kennels,hard,Which states have both owners and professionals living there?,SELECT state FROM Owners INTERSECT SELECT state FROM Professionals,"SELECT DISTINCT o.state
+FROM Owners AS o
+JOIN Professionals AS p
+  ON o.state = p.state",True,,False,2.0,5421.0,937.0,1.5,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,bird,bird-1032,european_football_2,moderate,Give the name of the league with the highest matches of all time and how many matches were played in the said league.,"SELECT t2.name, t1.max_count FROM League AS t2 JOIN (SELECT league_id, MAX(cnt) AS max_count FROM (SELECT league_id, COUNT(id) AS cnt FROM Match GROUP BY league_id) AS subquery) AS t1 ON t1.league_id = t2.id","SELECT 
+    l.name AS league_name,
+    COUNT(*) AS match_count
+FROM Match AS m
+JOIN League AS l
+    ON m.league_id = l.id
+GROUP BY l.id, l.name
+ORDER BY match_count DESC
+LIMIT 1",True,,False,2.0,7843.0,964.0,1.7,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,bird,bird-1092,european_football_2,simple,Give the name of the league had the most matches in the 2008/2009 season?,SELECT t1.name FROM League AS t1 JOIN Match AS t2 ON t1.id = t2.league_id WHERE t2.season = '2008/2009' GROUP BY t1.name HAVING COUNT(t2.id) = (SELECT MAX(match_count) FROM (SELECT COUNT(t2.id) AS match_count FROM Match AS t2 WHERE t2.season = '2008/2009' GROUP BY t2.league_id)),"SELECT l.name
+FROM Match AS m
+JOIN League AS l ON m.league_id = l.id
+WHERE m.season = '2008/2009'
+GROUP BY l.id, l.name
+ORDER BY COUNT(*) DESC
+LIMIT 1",False,,False,2.0,7053.0,735.0,1.3,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,bird,bird-1457,student_club,challenging,Give the full name and contact number of members who had to spend more than average on each expense.,"SELECT DISTINCT T3.first_name, T3.last_name, T3.phone FROM expense AS T1 INNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id INNER JOIN member AS T3 ON T3.member_id = T1.link_to_member WHERE T1.cost > ( SELECT AVG(T1.cost) FROM expense AS T1 INNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id INNER JOIN member AS T3 ON T3.member_id = T1.link_to_member )","-- Return the full name and contact number of members whose every expense
+-- is greater than the overall average expense amount.
+SELECT 
+    m.first_name || ' ' || m.last_name AS full_name,
+    m.phone
+FROM member AS m
+WHERE EXISTS (                                   -- member must have at least one expense
+        SELECT 1
+        FROM expense e
+        WHERE e.link_to_member = m.member_id
+          AND e.cost IS NOT NULL
+      )
+  AND NOT EXISTS (                                -- no expense of the member is ≤ the average
+        SELECT 1
+        FROM expense e2
+        WHERE e2.link_to_member = m.member_id
+          AND e2.cost IS NOT NULL
+          AND e2.cost <= (SELECT AVG(cost) FROM expense)
+      )",False,,False,5.0,9083.0,3627.0,5.7,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,bird,bird-349,card_games,moderate,Name the card and artist with the most ruling information. Also state if the card is a promotional printing.,"SELECT T1.name, T1.artist, T1.isPromo FROM cards AS T1 INNER JOIN rulings AS T2 ON T1.uuid = T2.uuid WHERE T1.isPromo = 1 AND T1.artist = (SELECT artist FROM cards WHERE isPromo = 1 GROUP BY artist HAVING COUNT(DISTINCT uuid) = (SELECT MAX(count_uuid) FROM ( SELECT COUNT(DISTINCT uuid) AS count_uuid FROM cards WHERE isPromo = 1 GROUP BY artist ))) LIMIT 1","WITH ruling_counts AS (
+    SELECT uuid, COUNT(*) AS cnt
+    FROM rulings
+    GROUP BY uuid
+),
+max_count AS (
+    SELECT MAX(cnt) AS max_cnt
+    FROM ruling_counts
+)
+SELECT c.name,
+       c.artist,
+       c.isPromo
+FROM cards AS c
+JOIN ruling_counts rc ON c.uuid = rc.uuid
+JOIN max_count mc   ON rc.cnt = mc.max_cnt",False,,False,2.0,7137.0,966.0,1.8,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,bird,bird-930,formula_1,simple,In which Formula_1 race did Lewis Hamilton rank the highest?,SELECT name FROM races WHERE raceId IN ( SELECT raceId FROM results WHERE rank = 1 AND driverId = ( SELECT driverId FROM drivers WHERE forename = 'Lewis' AND surname = 'Hamilton' ) ),"SELECT r.name AS race_name
+FROM results AS res
+JOIN drivers AS d
+  ON res.driverId = d.driverId
+JOIN races AS r
+  ON res.raceId = r.raceId
+WHERE d.forename = 'Lewis'
+  AND d.surname = 'Hamilton'
+  AND res.rank IS NOT NULL
+  AND res.rank = (
+        SELECT MIN(rank)
+        FROM results
+        WHERE driverId = d.driverId
+          AND rank IS NOT NULL
+      )",False,,False,2.0,5387.0,785.0,1.7,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,bird,bird-944,formula_1,challenging,How much faster in percentage is the champion than the driver who finished the race last in the 2008 Australian Grand Prix?,"WITH time_in_seconds AS ( SELECT T1.positionOrder, CASE WHEN T1.positionOrder = 1 THEN (CAST(SUBSTR(T1.time, 1, 1) AS REAL) * 3600) + (CAST(SUBSTR(T1.time, 3, 2) AS REAL) * 60) + CAST(SUBSTR(T1.time, 6) AS REAL) ELSE CAST(SUBSTR(T1.time, 2) AS REAL) END AS time_seconds FROM results AS T1 INNER JOIN races AS T2 ON T1.raceId = T2.raceId WHERE T2.name = 'Australian Grand Prix' AND T1.time IS NOT NULL AND T2.year = 2008 ), champion_time AS ( SELECT time_seconds FROM time_in_seconds WHERE positionOrder = 1), last_driver_incremental AS ( SELECT time_seconds FROM time_in_seconds WHERE positionOrder = (SELECT MAX(positionOrder) FROM time_in_seconds) ) SELECT (CAST((SELECT time_seconds FROM last_driver_incremental) AS REAL) * 100) / (SELECT time_seconds + (SELECT time_seconds FROM last_driver_incremental) FROM champion_time)","-- script type: sql
+WITH target_race AS (
+    SELECT raceId
+    FROM races
+    WHERE name = 'Australian Grand Prix'
+      AND year = 2008
+),
+
+champion AS (
+    SELECT r.milliseconds AS champ_ms
+    FROM results r
+    JOIN target_race tr ON r.raceId = tr.raceId
+    WHERE r.position = 1                -- champion
+      AND r.milliseconds IS NOT NULL
+    LIMIT 1
+),
+
+last_finisher AS (
+    SELECT r.milliseconds AS last_ms
+    FROM results r
+    JOIN target_race tr ON r.raceId = tr.raceId
+    WHERE r.milliseconds IS NOT NULL
+      AND r.position = (
+          SELECT MAX(position)
+          FROM results r2
+          WHERE r2.raceId = tr.raceId
+            AND r2.milliseconds IS NOT NULL
+      )
+    LIMIT 1
+)
+
+SELECT ROUND(((last_ms - champ_ms) * 100.0) / last_ms, 2) AS faster_percentage
+FROM champion, last_finisher",False,,False,5.0,12749.0,4598.0,7.1,1,0/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,spider,spider-426,museum_visit,extra,What is the name of the visitor who visited both a museum opened before 2009 and a museum opened after 2011?,SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  <  2009 INTERSECT SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  >  2011,"SELECT v.Name
+FROM visitor v
+WHERE EXISTS (
+    SELECT 1
+    FROM visit vi
+    JOIN museum m ON vi.Museum_ID = m.Museum_ID
+    WHERE vi.visitor_ID = v.ID
+      AND CAST(m.Open_Year AS INTEGER) < 2009
+)
+AND EXISTS (
+    SELECT 1
+    FROM visit vi
+    JOIN museum m ON vi.Museum_ID = m.Museum_ID
+    WHERE vi.visitor_ID = v.ID
+      AND CAST(m.Open_Year AS INTEGER) > 2011
+)",True,,False,1.0,711.0,400.0,3.6,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,spider,spider-59,pets_1,extra,Find the first name of students who have both cat and dog pets .,SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' INTERSECT SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog',"SELECT S.Fname
+FROM Student AS S
+JOIN Has_Pet AS HP   ON S.StuID = HP.StuID
+JOIN Pets AS P       ON HP.PetID = P.PetID
+WHERE P.PetType IN ('cat', 'dog')
+GROUP BY S.StuID, S.Fname
+HAVING SUM(CASE WHEN P.PetType = 'cat' THEN 1 ELSE 0 END) > 0
+   AND SUM(CASE WHEN P.PetType = 'dog' THEN 1 ELSE 0 END) > 0",True,,False,1.0,651.0,349.0,3.6,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,spider,spider-65,pets_1,extra,Find the first name and age of students who have a dog but do not have a cat as a pet.,"SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog' AND T1.stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat')","SELECT s.Fname, s.Age
+FROM Student s
+WHERE EXISTS (
+    SELECT 1
+    FROM Has_Pet hp
+    JOIN Pets p ON hp.PetID = p.PetID
+    WHERE hp.StuID = s.StuID
+      AND p.PetType = 'dog'
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM Has_Pet hp
+    JOIN Pets p ON hp.PetID = p.PetID
+    WHERE hp.StuID = s.StuID
+      AND p.PetType = 'cat'
+)",True,,False,1.0,659.0,366.0,0.6,1,1/1,0.0,1,1
+MAC-SQL sin_decomposer,openai/gpt-oss-120b,G8,spider,spider-700,voter_1,extra,List the area codes in which voters voted both for the contestant 'Tabatha Gehling' and the contestant 'Kelly Clauss'.,SELECT T3.area_code FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number JOIN area_code_state AS T3 ON T2.state  =  T3.state WHERE T1.contestant_name  =  'Tabatha Gehling' INTERSECT SELECT T3.area_code FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number JOIN area_code_state AS T3 ON T2.state  =  T3.state WHERE T1.contestant_name  =  'Kelly Clauss',"SELECT a.area_code
+FROM VOTES v
+JOIN AREA_CODE_STATE a ON v.state = a.state
+JOIN CONTESTANTS c ON v.contestant_number = c.contestant_number
+WHERE c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss')
+GROUP BY a.area_code
+HAVING COUNT(DISTINCT c.contestant_name) = 2",True,,False,1.0,556.0,436.0,3.6,1,1/1,0.0,1,1
