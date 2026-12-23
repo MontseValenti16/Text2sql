@@ -162,6 +162,10 @@ def ablaciones(df, modo="modo_bird"):
                           "p_welch": p_welch, "p_pareado": p_par, "p_wilcoxon": p_wil})
     r = pd.DataFrame(filas)
     if len(r):
+        for prefijo, col in (("completa", "herramienta"), ("sin_fase", "variante")):
+            c = r[col].map(costo_variante)
+            for k in ("costo_medio", "llamadas", "segundos_mediana"):
+                r[f"{k}_{prefijo}"] = c.map(lambda d: d[k] if d else np.nan)
         for col in ["p_welch", "p_pareado", "p_wilcoxon"]:
             r[f"{col}_holm"] = holm(r[col].fillna(1.0))
     return r
@@ -195,6 +199,65 @@ def grafica_ablaciones(ab):
     fig.tight_layout()
     fig.savefig(os.path.join(DIR_GRAFICAS, "ablaciones_modo_bird.png"), dpi=150)
     plt.close(fig)
+
+
+def costo_variante(nombre):
+    """Costo medio, llamadas al LLM y mediana del tiempo por consulta de una configuración."""
+    e = comun.leer_resultados(os.path.join(DIR, f"{nombre}_ejecuciones.csv"))
+    if e.empty:
+        return None
+    costo = (e.tokens_entrada.fillna(0) * comun.PRECIO_ENTRADA
+             + e.tokens_salida.fillna(0) * comun.PRECIO_SALIDA) / 1e6
+    return {"costo_medio": costo.mean(), "llamadas": e.llamadas_llm.mean(),
+            "segundos_mediana": e.segundos.median()}
+
+
+def graficas_por_herramienta(df, modo="modo_bird"):
+    """Una figura por herramienta con sus ablaciones: aciertos, aciertos por grupo y costo."""
+    presentes = set(df.herramienta)
+    for base, fases in ABLACIONES.items():
+        variantes = [base] + [f"{base}_sin_{f}" for f in fases if f"{base}_sin_{f}" in presentes]
+        if base not in presentes or len(variantes) == 1:
+            continue
+        nombres = ["completa"] + [NOMBRES_FASE[v.split("_sin_")[1]] for v in variantes[1:]]
+        colores = plt.cm.tab10.colors
+        fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(15, 4.5),
+                                         gridspec_kw={"width_ratios": [1, 2.2, 1]})
+        x = np.arange(len(variantes))
+        totales = [df[df.herramienta == v].groupby("ronda")[modo].sum() for v in variantes]
+        a1.bar(x, [t.mean() for t in totales], yerr=[t.std(ddof=1) for t in totales],
+               capsize=4, color=[colores[i] for i in range(len(variantes))], width=0.65)
+        a1.set_xticks(x, nombres, rotation=25, ha="right", fontsize=8)
+        a1.set_ylim(0, 80)
+        a1.set_ylabel("Aciertos (de 80)")
+        a1.set_title("Aciertos (promedio ± DE)")
+        ancho = 0.8 / len(variantes)
+        for i, v in enumerate(variantes):
+            g = df[df.herramienta == v].groupby(["grupo", "ronda"])[modo].sum().unstack("ronda")
+            g = g.reindex(GRUPOS)
+            a2.bar(np.arange(len(GRUPOS)) + (i - (len(variantes) - 1) / 2) * ancho,
+                   g.mean(axis=1), ancho, yerr=g.std(axis=1, ddof=1), capsize=2,
+                   color=colores[i], label=nombres[i])
+        a2.set_xticks(np.arange(len(GRUPOS)), GRUPOS)
+        a2.set_ylim(0, 10)
+        a2.set_ylabel("Aciertos (de 10)")
+        a2.set_title("Aciertos por grupo")
+        a2.legend(fontsize=8, ncol=len(variantes), loc="upper center",
+                  bbox_to_anchor=(0.5, -0.08), frameon=False)
+        costos = [costo_variante(v) for v in variantes]
+        a3.bar(x, [c["costo_medio"] * 1000 if c else 0 for c in costos],
+               color=[colores[i] for i in range(len(variantes))], width=0.65)
+        a3.set_xticks(x, nombres, rotation=25, ha="right", fontsize=8)
+        a3.set_ylabel("Costo medio por consulta (USD × 1000)")
+        a3.set_title("Costo")
+        for ax in (a1, a2, a3):
+            estilo(ax)
+        rondas = int(totales[0].shape[0])
+        fig.suptitle(f"{NOMBRES[base]}: herramienta completa y sin cada fase "
+                     f"(modo BIRD, promedio de {rondas} rondas)")
+        fig.tight_layout()
+        fig.savefig(os.path.join(DIR_GRAFICAS, f"ablaciones_{base}.png"), dpi=150)
+        plt.close(fig)
 
 
 def costo_y_tiempo():
@@ -287,6 +350,7 @@ def main():
     if len(ab):
         ab.to_csv(os.path.join(DIR, "estadisticas_ablaciones.csv"), index=False)
         grafica_ablaciones(ab[ab.modo == "modo_bird"])
+        graficas_por_herramienta(df)
 
     r = rondas[rondas.modo == "modo_bird"].set_index("herramienta").loc[HERRAMIENTAS]
     columnas = [c for c in r.columns if c.startswith("ronda_")]

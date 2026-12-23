@@ -101,8 +101,10 @@ relaciones, igual que en la prueba.
    python herramientas/recalificar.py
    python herramientas/estadisticas.py
    ```
-   `estadisticas.py` agrega `estadisticas_ablaciones.csv` y la gráfica
-   `graficas/ablaciones_modo_bird.png`. Cada variante se compara con su herramienta completa:
+   `estadisticas.py` agrega `estadisticas_ablaciones.csv` (con costo, llamadas y tiempo de
+   cada variante), la gráfica `graficas/ablaciones_modo_bird.png` con todas las variantes y
+   una gráfica por herramienta, `graficas/ablaciones_<herramienta>.png`, con los aciertos
+   totales, los aciertos por grupo y el costo de la herramienta completa y de cada variante. Cada variante se compara con su herramienta completa:
    - el promedio y la desviación estándar de cada una;
    - la diferencia;
    - en cuántas consultas pierde y en cuántas gana;
