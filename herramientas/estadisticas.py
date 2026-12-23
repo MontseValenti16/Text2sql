@@ -194,7 +194,8 @@ def grafica_ablaciones(ab):
                   rotation=30, ha="right", fontsize=8)
     ax.set_ylabel("Aciertos (de 80)")
     ax.set_ylim(0, 80)
-    ax.set_title("Ablaciones en modo BIRD: promedio de las rondas ± desviación estándar")
+    ax.set_title("Ablaciones en modo BIRD: promedio de las rondas ± desviación estándar\n"
+                 "(sin bigote: variante con una sola ronda por ahora)", fontsize=10)
     estilo(ax)
     fig.tight_layout()
     fig.savefig(os.path.join(DIR_GRAFICAS, "ablaciones_modo_bird.png"), dpi=150)
@@ -252,9 +253,10 @@ def graficas_por_herramienta(df, modo="modo_bird"):
         a3.set_title("Costo")
         for ax in (a1, a2, a3):
             estilo(ax)
-        rondas = int(totales[0].shape[0])
-        fig.suptitle(f"{NOMBRES[base]}: herramienta completa y sin cada fase "
-                     f"(modo BIRD, promedio de {rondas} rondas)")
+        r_base, r_var = int(totales[0].shape[0]), min(int(t.shape[0]) for t in totales[1:])
+        rondas = (f"promedio de {r_base} rondas" if r_base == r_var else
+                  f"completa: {r_base} rondas; variantes: {r_var} ronda{'s' if r_var > 1 else ''}")
+        fig.suptitle(f"{NOMBRES[base]}: herramienta completa y sin cada fase (modo BIRD, {rondas})")
         fig.tight_layout()
         fig.savefig(os.path.join(DIR_GRAFICAS, f"ablaciones_{base}.png"), dpi=150)
         plt.close(fig)
