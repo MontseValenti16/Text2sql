@@ -20,6 +20,15 @@ esquema.
 Calificación: el SQL final del agente (su última consulta con wren_query sin error) se ejecuta
 con WrenAI y sus filas se comparan con las del SQL correcto ejecutado en SQLite.
 
+Ablaciones (--sin): se quita una parte y lo demás queda igual. Cada variante guarda sus
+resultados aparte (wrenai_sin_<parte>.csv):
+  --sin dry_plan     el agente no recibe la herramienta wren_dry_plan (planear y validar el SQL
+                     sin ejecutarlo). El system prompt de WrenToolkit se arma con la lista de
+                     herramientas, así que también desaparece el paso de dry_plan.
+  --sin relaciones   el MDL se genera sin relaciones (llaves foráneas): el agente ve las mismas
+                     tablas y columnas, pero no cómo se unen. Se guarda en otro proyecto
+                     (data/wren/sin_relaciones/...) que usa la misma copia DuckDB.
+
 Uso (desde la carpeta del proyecto, con el entorno activado):
   python -m pip install wrenai wren-langchain langchain langchain-openai duckdb
   python herramientas/probar_wrenai.py --grupos G1
@@ -40,6 +49,7 @@ import comun  # noqa: E402
 warnings.filterwarnings("ignore", message="Arrow output")
 CARPETA_WREN = os.path.join(comun.RAIZ, "data", "wren")
 LIMITE_PASOS = 25  # pasos máximos del agente (llamadas al LLM + herramientas)
+ABLACIONES = ["dry_plan", "relaciones"]
 
 
 # ---------- Preparación de cada base ----------
@@ -99,8 +109,10 @@ def a_duckdb(ruta_sqlite, ruta_duckdb):
     os.replace(temporal, ruta_duckdb)
 
 
-def construir_mdl(ruta_sqlite, ruta_duckdb, db_id):
-    """MDL de Wren a partir del esquema: modelos, columnas, llaves y relaciones."""
+def construir_mdl(ruta_sqlite, ruta_duckdb, db_id, relaciones_mdl=True):
+    """MDL de Wren a partir del esquema: modelos, columnas, llaves y relaciones.
+
+    Con relaciones_mdl=False (ablación) el MDL queda igual pero sin relaciones."""
     import duckdb
     origen = sqlite3.connect(f"file:{ruta_sqlite}?mode=ro", uri=True)
     destino = duckdb.connect(ruta_duckdb, read_only=True)
@@ -132,6 +144,8 @@ def construir_mdl(ruta_sqlite, ruta_duckdb, db_id):
                                "condition": f'"{tabla}"."{col}" = "{otra}"."{col_otra}"'})
     origen.close()
     destino.close()
+    if not relaciones_mdl:
+        relaciones = []
     return {"catalog": "wren", "schema": "public", "dataSource": "duckdb",
             "models": modelos, "relationships": relaciones, "views": []}
 
@@ -149,23 +163,28 @@ class Conexion:
         return {"url": self.carpeta, "format": "duckdb"}
 
 
-def preparar_toolkit(ruta_sqlite):
+def preparar_toolkit(ruta_sqlite, relaciones_mdl=True):
     from wren_langchain import WrenToolkit
     from wren_langchain._providers.mdl_source import ProjectMDLSource
     from wren_langchain._providers.memory import NoopMemoryProvider
     db_id = os.path.splitext(os.path.basename(ruta_sqlite))[0]
     benchmark = os.path.basename(os.path.dirname(os.path.dirname(ruta_sqlite)))
-    carpeta = Path(CARPETA_WREN, benchmark, db_id).resolve()
-    ruta_duckdb = carpeta / "datos" / f"{db_id}.duckdb"
+    datos = Path(CARPETA_WREN, benchmark, db_id, "datos").resolve()
+    ruta_duckdb = datos / f"{db_id}.duckdb"
     a_duckdb(ruta_sqlite, str(ruta_duckdb))
+    # El proyecto (MDL) de la ablación sin relaciones va en otra carpeta, para no pisar el
+    # de la prueba completa; los datos DuckDB son los mismos.
+    raiz = CARPETA_WREN if relaciones_mdl else os.path.join(CARPETA_WREN, "sin_relaciones")
+    carpeta = Path(raiz, benchmark, db_id).resolve()
     (carpeta / "target").mkdir(parents=True, exist_ok=True)
     (carpeta / "target" / "mdl.json").write_text(
-        json.dumps(construir_mdl(ruta_sqlite, str(ruta_duckdb), db_id), indent=1), encoding="utf-8")
+        json.dumps(construir_mdl(ruta_sqlite, str(ruta_duckdb), db_id, relaciones_mdl), indent=1),
+        encoding="utf-8")
     (carpeta / "wren_project.yml").write_text(
         f"schema_version: 3\nname: {db_id}\ncatalog: wren\nschema: public\ndata_source: duckdb\n",
         encoding="utf-8")
     return WrenToolkit(project_path=carpeta, mdl_source=ProjectMDLSource(project_path=carpeta),
-                       connection_provider=Conexion(str(carpeta / "datos")),
+                       connection_provider=Conexion(str(datos)),
                        memory_provider=NoopMemoryProvider())
 
 
@@ -341,6 +360,8 @@ def reemplazar_opendal_si_esta_bloqueado():
 def main():
     p = argparse.ArgumentParser()
     comun.agregar_opciones(p)
+    p.add_argument("--sin", choices=ABLACIONES,
+                   help="Ablación: quita esta parte (los resultados se guardan aparte)")
     args = p.parse_args()
     reemplazar_ormsgpack_si_esta_bloqueado()
     reemplazar_opendal_si_esta_bloqueado()
@@ -350,8 +371,10 @@ def main():
     estado = {}
 
     def preparar(ruta):
-        toolkit = preparar_toolkit(ruta)
+        toolkit = preparar_toolkit(ruta, relaciones_mdl=args.sin != "relaciones")
         herramientas = toolkit.get_tools(include_memory_write=False)
+        if args.sin == "dry_plan":
+            herramientas = [h for h in herramientas if h.name != "wren_dry_plan"]
         # Se guarda por base: varias consultas de grupos distintos usan la misma base.
         estado[ruta] = toolkit, create_agent(model=llm, tools=herramientas,
                                         system_prompt=toolkit.system_prompt(tools=herramientas))
@@ -370,7 +393,8 @@ def main():
         return list(zip(*[columna.to_pylist() for columna in tabla.columns]))
 
     generar.uso = uso
-    comun.probar("WrenAI", generar, args.grupos, preparar, ejecutor=ejecutar_con_wren, maximo=args.max, repetir=args.repetir, ids=args.ids,
+    nombre = "WrenAI" + (f" sin_{args.sin}" if args.sin else "")
+    comun.probar(nombre, generar, args.grupos, preparar, ejecutor=ejecutar_con_wren, maximo=args.max, repetir=args.repetir, ids=args.ids,
                  ronda=args.ronda)
 
 

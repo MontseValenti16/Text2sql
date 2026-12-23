@@ -37,6 +37,10 @@ import comun  # noqa: E402
 
 CARPETA = os.path.join(comun.RAIZ, "resultados", "herramientas")
 HERRAMIENTAS = ["vanna", "mac-sql", "wrenai", "din-sql", "opencode", "opencode_t0"]
+# Ablaciones (si no existen sus resultados, se saltan)
+ABLACIONES = ["mac-sql_sin_selector", "mac-sql_sin_decomposer", "mac-sql_sin_refiner",
+              "din-sql_sin_enlace", "din-sql_sin_clasificacion", "din-sql_sin_autocorreccion",
+              "wrenai_sin_dry_plan", "wrenai_sin_relaciones"]
 CODIGOS = ["acierto", "orden_columnas", "columnas_de_mas", "fallo", "error"]
 MODOS = {  # qué códigos cuentan como acierto en cada modo
     "modo_bird": {"acierto"},
@@ -86,8 +90,9 @@ def comparar(esperado, obtenido, normalizar=False):
     return "fallo"
 
 
-def ejecutor_wrenai():
-    """Ejecuta el SQL de WrenAI igual que en la prueba: con su toolkit, sobre la copia DuckDB."""
+def ejecutor_wrenai(relaciones_mdl=True):
+    """Ejecuta el SQL de WrenAI igual que en la prueba: con su toolkit, sobre la copia DuckDB
+    (con el MDL sin relaciones en la ablación wrenai_sin_relaciones)."""
     import probar_wrenai as w
     w.reemplazar_ormsgpack_si_esta_bloqueado()
     w.reemplazar_opendal_si_esta_bloqueado()
@@ -95,7 +100,7 @@ def ejecutor_wrenai():
 
     def ejecutar(ruta, sql):
         if ruta not in toolkits:
-            toolkits[ruta] = w.preparar_toolkit(ruta)
+            toolkits[ruta] = w.preparar_toolkit(ruta, relaciones_mdl)
         tabla = toolkits[ruta].query(sql)
         return list(zip(*[columna.to_pylist() for columna in tabla.columns]))
 
@@ -110,8 +115,9 @@ def recalificar(herramienta, muestra):
         return []
     if "repeticion" in ejec.columns:
         ejec = ejec.rename(columns={"repeticion": "ronda"})
-    es_wren = herramienta == "wrenai"
-    ejecutar = ejecutor_wrenai() if es_wren else comun.ejecutar
+    es_wren = herramienta.startswith("wrenai")
+    ejecutar = (ejecutor_wrenai(herramienta != "wrenai_sin_relaciones") if es_wren
+                else comun.ejecutar)
     filas = []
     total = len(ejec)
     for n, c in enumerate(ejec.itertuples(index=False), 1):
@@ -163,7 +169,8 @@ def resumen(df):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--herramientas", nargs="+", default=HERRAMIENTAS, choices=HERRAMIENTAS)
+    p.add_argument("--herramientas", nargs="+", default=HERRAMIENTAS + ABLACIONES,
+                   choices=HERRAMIENTAS + ABLACIONES)
     args = p.parse_args()
     muestra = comun.cargar_muestra()
     muestra["id"] = muestra["id"].astype(str)

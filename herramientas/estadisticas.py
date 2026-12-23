@@ -19,7 +19,13 @@ Guarda:
   resultados/herramientas/estadisticas_rondas.csv
   resultados/herramientas/estadisticas_grupos.csv
   resultados/herramientas/estadisticas_pruebas.csv
+  resultados/herramientas/estadisticas_ablaciones.csv   (si hay ablaciones recalificadas)
   resultados/herramientas/graficas/*.png
+
+Ablaciones: cada variante (por ejemplo mac-sql_sin_refiner) se compara con su herramienta
+completa: promedio y desviación de cada una, diferencia, consultas que gana o pierde y las
+mismas pruebas (Welch sobre rondas; t pareada y Wilcoxon sobre consultas), con Holm por el
+número de variantes.
 
 Uso:
   python herramientas/estadisticas.py
@@ -48,6 +54,13 @@ NOMBRES = {"mac-sql": "MAC-SQL", "din-sql": "DIN-SQL", "opencode": "opencode",
 MODOS = ["modo_bird", "modo_spider", "con_columnas_de_mas"]
 GRUPOS = [f"G{i}" for i in range(1, 9)]
 COLOR = "#4C72B0"
+ABLACIONES = {"mac-sql": ["selector", "decomposer", "refiner"],
+              "din-sql": ["enlace", "clasificacion", "autocorreccion"],
+              "wrenai": ["dry_plan", "relaciones"]}
+NOMBRES_FASE = {"selector": "sin Selector", "decomposer": "sin Decomposer", "refiner": "sin Refiner",
+                "enlace": "sin enlace de esquema", "clasificacion": "sin clasificación",
+                "autocorreccion": "sin autocorrección", "dry_plan": "sin dry plan",
+                "relaciones": "sin relaciones"}
 
 
 def holm(p):
@@ -117,6 +130,71 @@ def pruebas(df):
             bloque[f"{col}_holm"] = holm(bloque[col].fillna(1.0))
         filas.append(bloque)
     return pd.concat(filas, ignore_index=True)
+
+
+def ablaciones(df, modo="modo_bird"):
+    """Cada variante sin una fase frente a su herramienta completa."""
+    presentes = set(df.herramienta)
+    filas = []
+    for base, fases in ABLACIONES.items():
+        for fase in fases:
+            var = f"{base}_sin_{fase}"
+            if var not in presentes or base not in presentes:
+                continue
+            tb = df[df.herramienta == base].groupby("ronda")[modo].sum()
+            tv = df[df.herramienta == var].groupby("ronda")[modo].sum()
+            fr = (df[df.herramienta.isin([base, var])]
+                  .groupby(["id", "herramienta"])[modo].mean().unstack("herramienta").dropna())
+            if np.allclose(fr[base], fr[var]):
+                p_par = p_wil = 1.0
+            else:
+                p_par = stats.ttest_rel(fr[var], fr[base]).pvalue
+                p_wil = stats.wilcoxon(fr[var], fr[base], zero_method="zsplit").pvalue
+            p_welch = stats.ttest_ind(tv.values, tb.values, equal_var=False).pvalue \
+                if len(tv) > 1 and len(tb) > 1 else np.nan
+            filas.append({"herramienta": base, "fase_quitada": fase, "variante": var,
+                          "modo": modo, "rondas_variante": len(tv),
+                          "promedio_completa": tb.mean(), "desviacion_completa": tb.std(ddof=1),
+                          "promedio_sin_fase": tv.mean(), "desviacion_sin_fase": tv.std(ddof=1),
+                          "diferencia": tv.mean() - tb.mean(),
+                          "consultas_que_pierde": int((fr[var] < fr[base]).sum()),
+                          "consultas_que_gana": int((fr[var] > fr[base]).sum()),
+                          "p_welch": p_welch, "p_pareado": p_par, "p_wilcoxon": p_wil})
+    r = pd.DataFrame(filas)
+    if len(r):
+        for col in ["p_welch", "p_pareado", "p_wilcoxon"]:
+            r[f"{col}_holm"] = holm(r[col].fillna(1.0))
+    return r
+
+
+def grafica_ablaciones(ab):
+    fig, ax = plt.subplots(figsize=(9, 4))
+    etiquetas, x = [], 0
+    colores = {"mac-sql": "#4C72B0", "din-sql": "#DD8452", "wrenai": "#8C564B"}
+    for base in ABLACIONES:
+        d = ab[ab.herramienta == base]
+        if d.empty:
+            continue
+        f0 = d.iloc[0]
+        ax.bar(x, f0.promedio_completa, yerr=f0.desviacion_completa, capsize=4,
+               color=colores[base], width=0.7)
+        etiquetas.append(f"{NOMBRES[base]}\ncompleta")
+        x += 1
+        for _, f in d.iterrows():
+            ax.bar(x, f.promedio_sin_fase, yerr=f.desviacion_sin_fase, capsize=4,
+                   color=colores[base], alpha=0.45, width=0.7)
+            etiquetas.append(NOMBRES_FASE[f.fase_quitada])
+            x += 1
+        x += 0.6
+    ax.set_xticks([p.get_x() + p.get_width() / 2 for p in ax.patches], etiquetas,
+                  rotation=30, ha="right", fontsize=8)
+    ax.set_ylabel("Aciertos (de 80)")
+    ax.set_ylim(0, 80)
+    ax.set_title("Ablaciones en modo BIRD: promedio de las rondas ± desviación estándar")
+    estilo(ax)
+    fig.tight_layout()
+    fig.savefig(os.path.join(DIR_GRAFICAS, "ablaciones_modo_bird.png"), dpi=150)
+    plt.close(fig)
 
 
 def costo_y_tiempo():
@@ -205,6 +283,10 @@ def main():
     grupos.to_csv(os.path.join(DIR, "estadisticas_grupos.csv"), index=False)
     pr.to_csv(os.path.join(DIR, "estadisticas_pruebas.csv"), index=False)
     graficas(rondas, grupos, ct)
+    ab = pd.concat([ablaciones(df, m) for m in MODOS], ignore_index=True)
+    if len(ab):
+        ab.to_csv(os.path.join(DIR, "estadisticas_ablaciones.csv"), index=False)
+        grafica_ablaciones(ab[ab.modo == "modo_bird"])
 
     r = rondas[rondas.modo == "modo_bird"].set_index("herramienta").loc[HERRAMIENTAS]
     columnas = [c for c in r.columns if c.startswith("ronda_")]
@@ -221,6 +303,13 @@ def main():
               f"{f.diferencia_promedio:+.2f} aciertos, p = {f.p_pareado_holm:.4f}")
     if sig.empty:
         print("  ninguno")
+    if len(ab):
+        print("\nAblaciones (modo BIRD): promedio sin la fase frente a la herramienta completa")
+        for _, f in ab[ab.modo == "modo_bird"].iterrows():
+            print(f"  {NOMBRES[f.herramienta]:<8} {NOMBRES_FASE[f.fase_quitada]:<24} "
+                  f"{f.promedio_sin_fase:5.2f} vs {f.promedio_completa:5.2f} "
+                  f"({f.diferencia:+.2f}; pierde {f.consultas_que_pierde}, gana {f.consultas_que_gana}; "
+                  f"p pareada Holm = {f.p_pareado_holm:.3f})")
     print(f"\nResultados en {DIR}/estadisticas_*.csv y gráficas en {DIR_GRAFICAS}/")
 
 

@@ -451,6 +451,25 @@ Lee `recalificacion.csv` (hay que correr antes `recalificar.py`) y, sin llamar a
 
 Funciona con cualquier número de rondas.
 
+### Ablaciones: quitar una fase a la vez
+
+MAC-SQL, DIN-SQL y WrenAI aceptan `--sin <fase>`. Con esa opción se quita una sola fase y todo
+lo demás queda igual. Cada variante guarda sus resultados aparte
+(`<herramienta>_sin_<fase>.csv`), y `recalificar.py` y `estadisticas.py` las incluyen. Qué
+quita cada variante, cómo se quita y cómo se verificó está en
+[docs/ablaciones.md](docs/ablaciones.md).
+
+| Herramienta | `--sin` |
+|---|---|
+| MAC-SQL | `selector`, `decomposer`, `refiner` |
+| DIN-SQL | `enlace`, `clasificacion`, `autocorreccion` |
+| WrenAI | `dry_plan`, `relaciones` |
+
+```bash
+python herramientas/verificar_ablaciones.py          # sin gastar tokens: comprueba cada variante
+python herramientas/probar_macsql.py --sin refiner --ronda 1
+```
+
 ## Datos y créditos
 
 - Spider: Yu et al. (2018), https://yale-lily.github.io/spider ·

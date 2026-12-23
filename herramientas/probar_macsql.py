@@ -9,10 +9,23 @@ la evidencia de BIRD se pasan por separado, como espera MAC-SQL.
 La primera vez se descarga el código de MAC-SQL en herramientas/externas/MAC-SQL
 (versión fija, commit 31a9df5), que no se sube a GitHub.
 
+Ablaciones (--sin): se quita un agente y todo lo demás queda igual. Cada variante guarda sus
+resultados aparte (mac-sql_sin_<agente>.csv). Las tres usan interruptores que el propio código
+de MAC-SQL trae para sus ablaciones:
+  --sin selector     ChatManager(without_selector=True): el Selector no poda el esquema y el
+                     Decomposer recibe el esquema completo (con sus descripciones y valores de
+                     ejemplo, igual que cuando la base es pequeña y no se poda).
+  --sin decomposer   en lugar del prompt de descomposición en subpreguntas (CoT), el
+                     Decomposer usa zeroshot_template de core/const.py, como en el bloque
+                     "## Without decompose" que MAC-SQL deja comentado en Decomposer.talk.
+  --sin refiner      el Refiner ejecuta la consulta pero nunca la corrige: _is_need_refine
+                     devuelve False, como la línea "# is_need = False" de Refiner.talk.
+
 Uso (desde la carpeta del proyecto, con el entorno activado):
   pip install openai pandas python-dotenv func_timeout sqlparse tiktoken nltk tqdm
   python herramientas/probar_macsql.py --grupos G1
   python herramientas/probar_macsql.py --max 20   # sigue donde se quedó; 20 consultas nuevas
+  python herramientas/probar_macsql.py --sin refiner --ronda 1
 """
 import argparse
 import contextlib
@@ -27,6 +40,7 @@ import comun  # noqa: E402
 REPO = "https://github.com/wbbeyourself/MAC-SQL"
 COMMIT = "31a9df5e0d520be4769be57a4b9022e5e34a14f4"
 CARPETA = os.path.join(comun.RAIZ, "herramientas", "externas", "MAC-SQL")
+ABLACIONES = ["selector", "decomposer", "refiner"]
 
 
 def obtener_codigo():
@@ -37,17 +51,52 @@ def obtener_codigo():
     sys.path.insert(0, CARPETA)
 
 
+def quitar_decomposer(agents):
+    """Decomposer sin descomposición: mismo flujo, pero con zeroshot_template.
+
+    Es el bloque "## Without decompose" que MAC-SQL deja comentado en Decomposer.talk,
+    con las mismas entradas que el prompt normal (pregunta, evidencia y esquema)."""
+    def talk(self, message):
+        if message['send_to'] != self.name:
+            return
+        self._message = message
+        prompt = agents.zeroshot_template.format(
+            query=message.get('query'), evidence=message.get('evidence'),
+            desc_str=message.get('desc_str'), fk_str=message.get('fk_str'))
+        reply = agents.LLM_API_FUC(prompt, **agents.extract_world_info(self._message)).strip()
+        try:
+            res = agents.parse_sql_from_string(reply)
+        except Exception as e:
+            res = f'error: {str(e)}'
+        message['final_sql'] = res
+        message['qa_pairs'] = reply
+        message['fixed'] = False
+        message['send_to'] = agents.REFINER_NAME
+    agents.Decomposer.talk = talk
+
+
+def quitar_refiner(agents):
+    """El Refiner ejecuta la consulta, pero nunca pide corregirla (# is_need = False)."""
+    agents.Refiner._is_need_refine = lambda self, exec_result: False
+
+
 def main():
     p = argparse.ArgumentParser()
     comun.agregar_opciones(p)
+    p.add_argument("--sin", choices=ABLACIONES,
+                   help="Ablación: quita este agente (los resultados se guardan aparte)")
     args = p.parse_args()
     cliente, modelo, uso = comun.cliente_gemini()
     obtener_codigo()
     os.chdir(comun.RAIZ)  # MAC-SQL trabaja con rutas relativas
 
-    from core import llm
+    from core import agents, llm
     from core.chat_manager import ChatManager
     from core.const import SYSTEM_NAME
+    if args.sin == "decomposer":
+        quitar_decomposer(agents)
+    elif args.sin == "refiner":
+        quitar_refiner(agents)
 
     # MAC-SQL ya reintenta cada llamada 5 veces (esperando 20 s), así que aquí no se
     # reintenta: cada reintento gasta cuota.
@@ -86,7 +135,8 @@ def main():
                     gestores[benchmark] = ChatManager(
                         data_path=datos, tables_json_path=tablas,
                         log_path=os.path.join("resultados", "herramientas", "logs_macsql", "log.txt"),
-                        model_name=modelo, dataset_name=benchmark, lazy=True)
+                        model_name=modelo, dataset_name=benchmark, lazy=True,
+                        without_selector=args.sin == "selector")
             except Exception:  # MAC-SQL prueba la conexión al iniciar
                 gestores[benchmark] = None
 
@@ -110,7 +160,8 @@ def main():
         return sql
 
     generar.uso = uso
-    comun.probar("MAC-SQL", generar, args.grupos, preparar, maximo=args.max, repetir=args.repetir, ids=args.ids,
+    nombre = "MAC-SQL" + (f" sin_{args.sin}" if args.sin else "")
+    comun.probar(nombre, generar, args.grupos, preparar, maximo=args.max, repetir=args.repetir, ids=args.ids,
                  ronda=args.ronda)
 
 

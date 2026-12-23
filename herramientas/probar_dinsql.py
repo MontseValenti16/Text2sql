@@ -26,6 +26,18 @@ ejemplos y las funciones que los arman. Solo se cambia, desde este script:
 
 En BIRD la pregunta incluye la evidencia (DIN-SQL fue diseñado para Spider, que no la tiene).
 
+Ablaciones (--sin): se quita una etapa y las demás quedan igual. Cada variante guarda sus
+resultados aparte (din-sql_sin_<etapa>.csv):
+  --sin enlace           no se llama al LLM para el enlace de esquema; las etapas siguientes
+                         reciben "Schema_links: []", lo mismo que el código original usa cuando
+                         no puede leer la respuesta de esa etapa.
+  --sin clasificacion    no se llama al LLM para clasificar; todas las consultas van al prompt
+                         de NON-NESTED (el intermedio). El de NESTED necesita las subpreguntas
+                         que da la clasificación y el de EASY no tiene representación intermedia.
+  --sin autocorreccion   no se llama al prompt de autocorrección (debuger); la consulta final
+                         es la de la etapa de generación, recortada y limpiada igual que la
+                         respuesta de la autocorrección.
+
 Uso (desde la carpeta del proyecto, con el entorno activado):
   python herramientas/descargar_bases.py --grupos G1    # si falta tables.json
   python herramientas/probar_dinsql.py --grupos G1
@@ -47,6 +59,7 @@ REPO = "https://github.com/MohammadrezaPourreza/Few-shot-NL2SQL-with-prompting"
 COMMIT = "0474801616130413b024fd008b016a190684649e"
 CARPETA = os.path.join(comun.RAIZ, "herramientas", "externas", "DIN-SQL")
 INTENTOS = 3  # el original reintenta para siempre
+ABLACIONES = ["enlace", "clasificacion", "autocorreccion"]
 
 
 def ultimo_bloque(texto):
@@ -137,6 +150,8 @@ def tables_json_unido():
 def main():
     p = argparse.ArgumentParser()
     comun.agregar_opciones(p)
+    p.add_argument("--sin", choices=ABLACIONES,
+                   help="Ablación: quita esta etapa (los resultados se guardan aparte)")
     args = p.parse_args()
     cliente, modelo, uso = comun.cliente_gemini()
     din = cargar_din_sql()
@@ -184,17 +199,23 @@ def main():
         if os.path.exists(log):
             os.remove(log)
         pregunta, db = comun.pregunta_completa(fila), fila["db_id"]
-        schema_links = con_intentos(generacion, din["schema_linking_prompt_maker"](pregunta, db))
-        try:
-            schema_links = schema_links.split("Schema_links: ")[1]
-        except IndexError:
-            schema_links = "[]"
-        clasificacion = con_intentos(
-            generacion, din["classification_prompt_maker"](pregunta, db, schema_links[1:]))
-        try:
-            clase = clasificacion.split("Label: ")[1]
-        except IndexError:
-            clase = '"NESTED"'
+        if args.sin == "enlace":
+            schema_links = "[]"  # como cuando el original no puede leer esta etapa
+        else:
+            schema_links = con_intentos(generacion, din["schema_linking_prompt_maker"](pregunta, db))
+            try:
+                schema_links = schema_links.split("Schema_links: ")[1]
+            except IndexError:
+                schema_links = "[]"
+        if args.sin == "clasificacion":
+            clasificacion, clase = "", '"NON-NESTED"'
+        else:
+            clasificacion = con_intentos(
+                generacion, din["classification_prompt_maker"](pregunta, db, schema_links[1:]))
+            try:
+                clase = clasificacion.split("Label: ")[1]
+            except IndexError:
+                clase = '"NESTED"'
         if '"EASY"' in clase:
             sql = con_intentos(generacion, din["easy_prompt_maker"](pregunta, db, schema_links))
             # El prompt fácil termina en "SQL:" y el original usa la respuesta tal cual
@@ -210,7 +231,13 @@ def main():
             sql = con_intentos(generacion, din["hard_prompt_maker"](pregunta, db, schema_links,
                                                                     subpreguntas))
             sql = sql_de_respuesta(sql) or "SELECT"
-        corregido = con_intentos(depuracion, din["debuger"](pregunta, db, sql))
+        if args.sin == "autocorreccion":
+            # La consulta de la etapa de generación, sin autocorrección. Se recorta igual que
+            # la respuesta de la autocorrección (bloque de código, o cortes en "#", ";" y la
+            # línea en blanco), para que la diferencia sea solo quitar la etapa.
+            corregido = sql_de_depuracion(sql)
+        else:
+            corregido = con_intentos(depuracion, din["debuger"](pregunta, db, sql))
         # El original junta las líneas en una; antes se quitan los comentarios "-- ...", que si
         # no se tragarían el resto de la consulta.
         corregido = sin_comentarios_de_linea(corregido).replace("\n", " ")
@@ -224,7 +251,8 @@ def main():
         return "SELECT " + corregido
 
     generar.uso = uso
-    comun.probar("DIN-SQL", generar, args.grupos, maximo=args.max, repetir=args.repetir, ids=args.ids,
+    nombre = "DIN-SQL" + (f" sin_{args.sin}" if args.sin else "")
+    comun.probar(nombre, generar, args.grupos, maximo=args.max, repetir=args.repetir, ids=args.ids,
                  ronda=args.ronda)
 
 
